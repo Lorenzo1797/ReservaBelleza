@@ -80,16 +80,24 @@ Todos los endpoints funcionales exigen sesión válida (`Authorization: Bearer`)
 | `POST /api/staff/roles` | `telegram_user_id`, `role ∈ {RECEPTIONIST, PROFESSIONAL}`, `professional_id?` | Rol `ADMIN` no asignable por API; `PROFESSIONAL` exige `professional_id` existente |
 | `GET /api/staff/roles` | — | Solo ADMIN. Devuelve `user_id`, `telegram_user_id`, `role`, `professional_id`, `active` |
 | `PATCH /api/staff/roles/{user_id}` | `role?` (`RECEPTIONIST` \| `PROFESSIONAL`), `professional_id?`, `active?` | Solo ADMIN. 404 `staff_not_found`; 409 `admin_protected` si el Telegram ID está en `TELEGRAM_ADMIN_IDS`; `PROFESSIONAL` exige `professional_id` existente (400/404) y no vinculado a otro usuario (409); `RECEPTIONIST` con `professional_id` es 400; `ADMIN` no asignable. Desactivar no borra citas ni historial |
-| `GET /api/reports/summary?from&to` | rango de fechas | Salida: conteo por estado, ocupación por profesional, servicios más solicitados |
+| `GET /api/reports/summary?from&to` | fechas `YYYY-MM-DD` opcionales (por defecto, el mes actual de Bogotá) | Solo ADMIN. `to ≥ from` (400 `invalid_range`) y máximo 366 días (400 `range_too_large`). Salida: `date_from`, `date_to`, `total`, `by_status` (los cinco estados), `occupancy[]` (`professional_id`, `name`, `booked_minutes`, `available_minutes`, `occupancy_percent`; unión del tiempo bloqueado sobre ventanas laborales) y `top_services[]` (`service_id`, `name`, `appointments`) |
 
-### 3.5 Notificaciones (RF-014, RF-015)
-| Evento | Destinatario `[PROPUESTO]` | Contenido |
+### 3.5 Notificaciones (RF-014, RF-015) — implementado en Fase 5
+Patrón de bandeja de salida (outbox): el evento se guarda en la tabla `Notification` (migración `0003`) dentro de la misma transacción que cambia la cita, y el despachador del proceso `python -m app.bot` envía por Telegram fuera de toda transacción. Un fallo al encolar o al enviar nunca revierte la cita.
+
+| Evento | Destinatario | Contenido |
 |---|---|---|
-| Solicitud creada | Cliente; Admin y Recepción reciben aviso de pendiente | Servicio, fecha, estado `PENDING` |
-| Confirmada | Cliente | Fecha, servicio, profesional |
-| Modificada | Cliente | Nuevo horario |
+| Solicitud creada | Cliente; además, ADMIN (de `TELEGRAM_ADMIN_IDS`) y RECEPTIONIST activos reciben aviso de solicitud pendiente | Servicio (snapshot), fecha, profesional, modalidad, lugar, contacto |
+| Confirmada | Cliente | Igual |
+| Modificada (reprogramada) | Cliente | Nuevo horario y el anterior |
 | Cancelada | Cliente | Cita cancelada |
-| Recordatorio | Cliente | Una vez, 24 h antes, solo `CONFIRMED` con `reminder_sent_at` nulo |
+| Recordatorio | Cliente | Una vez, cuando faltan 24 h o menos, solo `CONFIRMED` con `reminder_sent_at` nulo y `start_at` futuro; la clave incluye `start_at`, así que una reprogramación genera un recordatorio nuevo |
+
+Reglas del despachador: solo se escribe a usuarios con `bot_started_at` (se marca con `/start`, `/help`, `/ayuda`, `/reservar`, `/mis_citas` o `allows_write_to_pm` al iniciar sesión); si no, la fila se omite con motivo `bot_not_started` y no se reencola. Usuario que bloqueó el bot: se omite sin reintento. Otros fallos: hasta 5 intentos con espera exponencial (30 s, tope 30 min); respeta `retry_after` de Telegram. Un recordatorio se omite si la cita cambió o dejó de estar `CONFIRMED` tras encolarlo. `reminder_sent_at` se fija solo tras el envío. Deduplicación por `dedupe_key` única.
+
+### 3.6 Bot y servicio de la Mini App (Fase 5)
+- Comandos: `/start`, `/help`, `/ayuda`, `/reservar` (botón de Mini App si `MINI_APP_URL` es HTTPS; si no, no se inventa enlace) y `/mis_citas`.
+- FastAPI sirve `frontend/dist` y devuelve `index.html` para navegaciones HTML desconocidas; los errores 404 de `/api` siguen siendo JSON.
 
 Los errores de Telegram se registran y no afectan la cita.
 

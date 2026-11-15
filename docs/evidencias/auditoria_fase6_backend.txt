@@ -1,0 +1,279 @@
+COMMAND: .\.venv\Scripts\python.exe -m pytest tests/test_phase6_qa.py -v -p no:cacheprovider
+TIMESTAMP: 2026-11-15T13:07:54.8819097-05:00
+EXIT_CODE: 0
+OUTPUT:
+python.exe : C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: 
+PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+En línea: 2 Carácter: 429
++ ... o'; $out = (& .\.venv\Scripts\python.exe -m pytest tests/test_phase6_ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\Lorenz...cope" is unset.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio 
+will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope 
+explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", 
+"module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Scripts\python.exe
+rootdir: C:\Users\Lorenzo\Desktop\ReservaBelleza\backend
+configfile: pytest.ini
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 8 items
+
+tests/test_phase6_qa.py::test_124_service_lookup_returns_exact_name_price_and_duration PASSED [ 12%]
+tests/test_phase6_qa.py::test_125_non_enabled_professional_is_not_offered_and_direct_booking_is_rejected PASSED [ 25%]
+tests/test_phase6_qa.py::test_126_endpoint_slots_cover_full_duration_and_respect_closing_and_break PASSED [ 37%]
+tests/test_phase6_qa.py::test_127_confirmation_and_cancellation_record_the_actor PASSED [ 50%]
+tests/test_phase6_qa.py::test_128_admin_functions_are_forbidden_without_role_and_change_nothing[555] PASSED [ 62%]
+tests/test_phase6_qa.py::test_128_admin_functions_are_forbidden_without_role_and_change_nothing[222] PASSED [ 75%]
+tests/test_phase6_qa.py::test_128_admin_functions_are_forbidden_without_role_and_change_nothing[333] PASSED [ 87%]
+tests/test_phase6_qa.py::test_129_client_history_matches_bookings_and_report PASSED [100%]
+
+============================== warnings summary ===============================
+tests/test_phase6_qa.py::test_124_service_lookup_returns_exact_name_price_and_duration
+  C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\alembic\config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+
+tests/test_phase6_qa.py::test_124_service_lookup_returns_exact_name_price_and_duration
+  C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 8 passed, 2 warnings in 4.02s ========================
+
+============================================================
+
+COMMAND: .\.venv\Scripts\python.exe -m pytest --collect-only -q
+TIMESTAMP: 2026-11-15T13:08:00.4101630-05:00
+EXIT_CODE: 0
+OUTPUT:
+python.exe : C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: 
+PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+En línea: 2 Carácter: 616
++ ... ) { $out = (& .\.venv\Scripts\python.exe -m pytest --collect-only -q  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\Lorenz...cope" is unset.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio 
+will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope 
+explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", 
+"module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+tests/test_appointments_api.py::test_059_client_request_starts_pending_with_history
+tests/test_appointments_api.py::test_060_client_cannot_inject_server_fields
+tests/test_appointments_api.py::test_061_client_cannot_confirm_or_book_for_others
+tests/test_appointments_api.py::test_062_staff_create_and_confirm
+tests/test_appointments_api.py::test_063_professional_cannot_create
+tests/test_appointments_api.py::test_064_booking_validation[overrides0-past_date]
+tests/test_appointments_api.py::test_064_booking_validation[overrides1-beyond_horizon]
+tests/test_appointments_api.py::test_064_booking_validation[overrides2-invalid_start]
+tests/test_appointments_api.py::test_064_booking_validation[overrides3-professional_required]
+tests/test_appointments_api.py::test_064_booking_validation[overrides4-professional_invalid]
+tests/test_appointments_api.py::test_065_naive_datetime_and_unknown_service_rejected
+tests/test_appointments_api.py::test_066_professional_must_be_enabled_for_service
+tests/test_appointments_api.py::test_067_overlap_conflicts_and_back_to_back
+tests/test_appointments_api.py::test_068_cancelled_frees_the_slot_and_outside_schedule
+tests/test_appointments_api.py::test_069_home_booking_rules
+tests/test_appointments_api.py::test_070_home_blocked_interval_must_fit_schedule
+tests/test_appointments_api.py::test_071_home_disabled_by_business_or_inactive_zone
+tests/test_appointments_api.py::test_072_in_place_ignores_zone_and_address
+tests/test_appointments_api.py::test_073_valid_transitions_and_history
+tests/test_appointments_api.py::test_074_invalid_transitions_change_nothing
+tests/test_appointments_api.py::test_075_complete_and_no_show_only_after_start
+tests/test_appointments_api.py::test_076_professional_completes_only_own_and_cannot_modify
+tests/test_appointments_api.py::test_077_confirm_rejected_after_start
+tests/test_appointments_api.py::test_078_reschedule_date_keeps_status_and_resets_reminder
+tests/test_appointments_api.py::test_079_reschedule_conflicts_and_professional_change
+tests/test_appointments_api.py::test_080_reschedule_keeps_home_travel_buffer
+tests/test_appointments_api.py::test_081_ownership_and_scoped_listing
+tests/test_appointments_api.py::test_082_professional_scope_and_client_data
+tests/test_appointments_api.py::test_083_listing_filters_and_pagination
+tests/test_appointments_api.py::test_084_history_visibility
+tests/test_appointments_api.py::test_085_independent_mode_assigns_single_professional
+tests/test_appointments_api.py::test_086_every_functional_endpoint_requires_session
+tests/test_auth_api.py::test_login_creates_client_session
+tests/test_auth_api.py::test_login_is_idempotent
+tests/test_auth_api.py::test_admin_role_from_env_only
+tests/test_auth_api.py::test_role_comes_from_db
+tests/test_auth_api.py::test_client_cannot_self_assign_role
+tests/test_auth_api.py::test_invalid_signature_401
+tests/test_auth_api.py::test_expired_init_data_401
+tests/test_auth_api.py::test_future_init_data_401
+tests/test_auth_api.py::test_missing_body_field_400
+tests/test_auth_api.py::test_no_bot_token_503
+tests/test_auth_api.py::test_me_requires_session
+tests/test_auth_api.py::test_me_rejects_garbage_token
+tests/test_auth_api.py::test_me_rejects_expired_session
+tests/test_auth_api.py::test_me_rejects_token_for_deleted_user
+tests/test_auth_api.py::test_me_rejects_token_signed_with_other_key
+tests/test_auth_api.py::test_token_rejects_alg_none_and_missing_claims
+tests/test_auth_api.py::test_token_lifetime_is_8_hours
+tests/test_auth_api.py::test_role_dependency_forbids
+tests/test_auth_api.py::test_settings_reject_short_jwt_secret_and_sqlite
+tests/test_auth_api.py::test_admin_ids_parsing
+tests/test_availability.py::test_045_engine_start_and_exact_end_of_window
+tests/test_availability.py::test_046_engine_durations_keep_real_length
+tests/test_availability.py::test_047_engine_overlaps_and_back_to_back
+tests/test_availability.py::test_048_engine_break_splits_windows
+tests/test_availability.py::test_049_engine_blocked_interval_must_fit_with_travel
+tests/test_availability.py::test_050_engine_ignores_past_slots
+tests/test_availability.py::test_051_engine_unaligned_window_start_uses_next_grid_point
+tests/test_availability.py::test_052_availability_basic_and_requires_session
+tests/test_availability.py::test_053_availability_excludes_pending_and_confirmed_but_not_cancelled
+tests/test_availability.py::test_054_availability_filters_and_empty_professionals_dropped
+tests/test_availability.py::test_055_availability_horizon_and_past_date
+tests/test_availability.py::test_056_availability_respects_weekly_schedule_of_professional
+tests/test_availability.py::test_057_availability_home_rules
+tests/test_availability.py::test_058_availability_inactive_service_and_unknown_service
+tests/test_bot.py::test_start_with_https_url_offers_mini_app_button
+tests/test_bot.py::test_start_without_url_does_not_invent_one
+tests/test_bot.py::test_http_url_is_rejected_for_button
+tests/test_bot.py::test_help_lists_commands
+tests/test_bot.py::test_dispatcher_routes_start_help_and_ayuda_alias
+tests/test_bot.py::test_create_bot_requires_token
+tests/test_bot.py::test_create_bot_with_valid_format_token_does_not_call_network
+tests/test_catalog_api.py::test_034_business_get_for_any_role_and_put_admin_only
+tests/test_catalog_api.py::test_035_business_hours_validation
+tests/test_catalog_api.py::test_036_service_crud_and_visibility
+tests/test_catalog_api.py::test_037_service_validation
+tests/test_catalog_api.py::test_038_professionals_visibility_by_role
+tests/test_catalog_api.py::test_039_professional_requires_existing_services
+tests/test_catalog_api.py::test_040_independent_mode_allows_single_active_professional
+tests/test_catalog_api.py::test_041_availability_write_permissions
+tests/test_catalog_api.py::test_042_zones_visibility_and_uniqueness
+tests/test_catalog_api.py::test_043_staff_roles_rules
+tests/test_catalog_api.py::test_044_clients_endpoints_scope_and_notes
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins
+tests/test_concurrency.py::test_087_lock_is_what_serializes_the_check
+tests/test_concurrency.py::test_088_parallel_bookings_distinct_slots_all_succeed
+tests/test_concurrency.py::test_089_concurrent_reschedules_into_same_slot
+tests/test_concurrency.py::test_104_crossed_professional_changes_do_not_deadlock
+tests/test_concurrency.py::test_105_professional_locks_are_taken_in_sorted_order
+tests/test_concurrency.py::test_090_concurrent_cancel_and_confirm_leave_a_consistent_state
+tests/test_health_and_schema.py::test_health_ok
+tests/test_health_and_schema.py::test_health_is_public
+tests/test_health_and_schema.py::test_health_reports_database_down_distinctly
+tests/test_health_and_schema.py::test_unknown_route_has_json_error
+tests/test_health_and_schema.py::test_cors_allows_configured_origin_only
+tests/test_health_and_schema.py::test_migration_creates_all_tables
+tests/test_health_and_schema.py::test_migration_foreign_keys
+tests/test_health_and_schema.py::test_telegram_id_is_unique_and_bigint
+tests/test_health_and_schema.py::test_business_is_singleton
+tests/test_health_and_schema.py::test_business_hours_interval_check
+tests/test_health_and_schema.py::test_business_hours_allows_breaks
+tests/test_health_and_schema.py::test_admin_role_cannot_be_stored
+tests/test_health_and_schema.py::test_professional_role_requires_professional_link
+tests/test_health_and_schema.py::test_appointment_status_check_exists
+tests/test_health_and_schema.py::test_models_match_migration
+tests/test_health_and_schema.py::test_downgrade_then_upgrade_recreates_schema
+tests/test_phase4_adjustments.py::test_091_snapshot_freezes_name_price_duration
+tests/test_phase4_adjustments.py::test_092_new_booking_uses_current_service_values_not_client_input
+tests/test_phase4_adjustments.py::test_093_reschedule_keeps_snapshot_duration
+tests/test_phase4_adjustments.py::test_094_snapshot_columns_are_not_null
+tests/test_phase4_adjustments.py::test_095_staff_list_and_patch_are_admin_only
+tests/test_phase4_adjustments.py::test_096_deactivated_employee_is_rejected_everywhere
+tests/test_phase4_adjustments.py::test_097_deactivation_preserves_appointments_and_history
+tests/test_phase4_adjustments.py::test_098_change_role_and_validations
+tests/test_phase4_adjustments.py::test_099_initial_admin_cannot_be_revoked_or_assigned
+tests/test_phase4_adjustments.py::test_100_admin_in_env_stays_protected_even_with_a_stale_role_row
+tests/test_phase4_adjustments.py::test_101_late_confirmation_is_409_but_create_and_confirm_still_works
+tests/test_phase4_adjustments.py::test_102_conflict_leaves_no_partial_records
+tests/test_phase4_adjustments.py::test_103_all_writes_go_through_the_transactional_service
+tests/test_phase5.py::test_106_report_counts_statuses_and_top_services
+tests/test_phase5.py::test_107_occupancy_uses_union_of_blocked_time_over_working_windows
+tests/test_phase5.py::test_108_report_is_admin_only_and_validates_range
+tests/test_phase5.py::test_109_client_request_notifies_client_and_alerts_staff
+tests/test_phase5.py::test_110_confirm_cancel_reschedule_and_create_and_confirm_enqueue
+tests/test_phase5.py::test_111_same_event_is_not_duplicated
+tests/test_phase5.py::test_112_dispatch_sends_only_to_users_who_started_the_bot
+tests/test_phase5.py::test_113_send_failure_never_undoes_the_booking_and_is_retried
+tests/test_phase5.py::test_114_user_who_blocked_the_bot_is_skipped_without_retry
+tests/test_phase5.py::test_115_queue_failure_does_not_break_the_booking
+tests/test_phase5.py::test_116_reminder_is_enqueued_once_and_marks_reminder_sent_at_only_after_sending
+tests/test_phase5.py::test_117_reminder_window_and_states
+tests/test_phase5.py::test_118_reminder_is_skipped_if_appointment_changed_after_enqueue
+tests/test_phase5.py::test_119_completed_and_no_show_never_get_reminders
+tests/test_phase5.py::test_120_login_with_write_permission_marks_bot_started
+tests/test_phase5.py::test_121_reservar_and_mis_citas_without_https_do_not_invent_links
+tests/test_phase5.py::test_122_reservar_offers_mini_app_button_with_https
+tests/test_phase5.py::test_123_spa_fallback_serves_html_navigations_but_not_api_errors
+tests/test_phase6_qa.py::test_124_service_lookup_returns_exact_name_price_and_duration
+tests/test_phase6_qa.py::test_125_non_enabled_professional_is_not_offered_and_direct_booking_is_rejected
+tests/test_phase6_qa.py::test_126_endpoint_slots_cover_full_duration_and_respect_closing_and_break
+tests/test_phase6_qa.py::test_127_confirmation_and_cancellation_record_the_actor
+tests/test_phase6_qa.py::test_128_admin_functions_are_forbidden_without_role_and_change_nothing[555]
+tests/test_phase6_qa.py::test_128_admin_functions_are_forbidden_without_role_and_change_nothing[222]
+tests/test_phase6_qa.py::test_128_admin_functions_are_forbidden_without_role_and_change_nothing[333]
+tests/test_phase6_qa.py::test_129_client_history_matches_bookings_and_report
+tests/test_telegram_validation.py::test_valid_init_data_returns_identity
+tests/test_telegram_validation.py::test_known_vector_matches_telegram_algorithm
+tests/test_telegram_validation.py::test_tampered_payload_rejected
+tests/test_telegram_validation.py::test_wrong_token_rejected
+tests/test_telegram_validation.py::test_missing_hash_rejected
+tests/test_telegram_validation.py::test_expired_after_10_minutes_rejected
+tests/test_telegram_validation.py::test_within_10_minutes_accepted
+tests/test_telegram_validation.py::test_future_auth_date_rejected
+tests/test_telegram_validation.py::test_duplicate_keys_rejected
+tests/test_telegram_validation.py::test_garbage_rejected[]
+tests/test_telegram_validation.py::test_garbage_rejected[no-es-querystring]
+tests/test_telegram_validation.py::test_garbage_rejected[raw2]
+tests/test_telegram_validation.py::test_invalid_user_rejected[{"id": -1}]
+tests/test_telegram_validation.py::test_invalid_user_rejected[{"id": "5"}]
+tests/test_telegram_validation.py::test_invalid_user_rejected[{"id": true}]
+tests/test_telegram_validation.py::test_invalid_user_rejected[no-json]
+tests/test_telegram_validation.py::test_invalid_user_rejected[[]]
+
+163 tests collected in 2.25s
+
+============================================================
+
+COMMAND: .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider
+TIMESTAMP: 2026-11-15T13:08:09.5503500-05:00
+EXIT_CODE: 0
+OUTPUT:
+python.exe : C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: 
+PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+En línea: 2 Carácter: 732
++ ... e { $out = (& .\.venv\Scripts\python.exe -m pytest -q -p no:cacheprov ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\Lorenz...cope" is unset.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio 
+will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope 
+explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", 
+"module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [ 44%]
+........................................................................ [ 88%]
+...................                                                      [100%]
+============================== warnings summary ===============================
+tests/test_appointments_api.py::test_059_client_request_starts_pending_with_history
+tests/test_health_and_schema.py::test_downgrade_then_upgrade_recreates_schema
+tests/test_health_and_schema.py::test_downgrade_then_upgrade_recreates_schema
+  C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\alembic\config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+
+tests/test_appointments_api.py::test_059_client_request_starts_pending_with_history
+  C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_appointments_api.py::test_081_ownership_and_scoped_listing
+tests/test_appointments_api.py::test_083_listing_filters_and_pagination
+tests/test_appointments_api.py::test_083_listing_filters_and_pagination
+tests/test_appointments_api.py::test_083_listing_filters_and_pagination
+tests/test_phase4_adjustments.py::test_091_snapshot_freezes_name_price_duration
+  C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\app\repositories\appointments.py:112: SADeprecationWarning: Invoking and_() without arguments is deprecated, and will be disallowed in a future release.   For an empty and_() construct, use 'and_(true(), *args)' or 'and_(True, *args)'.
+    .where(and_(*conditions))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+163 passed, 9 warnings in 45.89s
+
+============================================================

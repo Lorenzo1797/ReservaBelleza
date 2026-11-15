@@ -25,8 +25,23 @@ Inventario del plan verificado con script: 19 RF, 6 RNF, 12 BR, 16 AC, 8 NEED/GO
 | RF-015 | Recordatorio único | Sistema | notifications/jobs | (interno) | 5 | AC-015 | TEST-018 |
 | RF-016 | Historial por rol | Admin/Recep./Prof. | appointments | `GET /api/appointments` | 5 | AC-013 | TEST-019 |
 | RF-017 | Reportes básicos | Admin | reports | `GET /api/reports/summary` | 5 | AC-016 | TEST-019 |
-| RF-018 | Vincular personal por Telegram ID | Admin | auth/professionals | `POST /api/staff/roles`, `GET /api/staff` | 3–4 | AC-017 | TEST-023 |
+| RF-018 | Vincular personal por Telegram ID | Admin | auth/professionals | `POST/GET /api/staff/roles`, `PATCH /api/staff/roles/{user_id}` | 3–4 | AC-017 | TEST-023 |
 | RF-019 | Permisos por rol en backend (transversal: se verifica en cada endpoint protegido) | Backend | auth | transversal; `GET /api/me` | 3 | AC-014, AC-021 | TEST-016, 017, 030 |
+
+### Estado de implementación (verificado el 2026-11-15 contra el código)
+
+Leyenda: **Implementado** = existe en backend/frontend; **Prueba automatizada** = la suite backend (155 passed) o Vitest (28 passed) la ejercita; **Telegram real** = validación manual con HTTPS, pendiente para toda la Fase 5.
+
+| RF | Implementado | Prueba automatizada | Pendiente |
+|---|---|---|---|
+| RF-001 a RF-013, RF-016, RF-018, RF-019 | Sí (backend; pantallas de la Mini App en Fase 5) | Sí (backend; interfaz con Vitest, parcial) | Recorrido manual real en Telegram |
+| RF-014 Notificaciones | Sí: outbox + despachador en `python -m app.bot` | Sí (TEST-109 a 115, con remitente simulado) | Envío real por Telegram (NOT RUN) |
+| RF-015 Recordatorio 24 h | Sí | Sí (TEST-116 a 119, remitente simulado) | Envío real (NOT RUN); límites en `05` (L-01, L-02) |
+| RF-017 Reportes | Sí: `GET /api/reports/summary` y pantalla Informes | Sí (TEST-106 a 108) | — |
+| RNF-004 Usabilidad | Interfaz responsive verificada en navegador con datos sintéticos | No automatizable | Revisión en Telegram real |
+| RNF-006 Ejecutabilidad | README y manual | — | Fase 7 |
+
+La numeración de la suite implementada (TEST-034 en adelante, p. ej. TEST-045 disponibilidad, TEST-059 citas, TEST-091 a 105 cierre de Fase 4, TEST-106 a 123 Fase 5, TEST-124 a 132 Fase 6) es distinta de la de TEST-001 a 033 definidos en la Fase 2. En la Fase 6 se verificó el mapeo de los escenarios TEST-001..020 del plan contra funciones reales en `06_matriz_cobertura_qa.md` (suite: 168 passed). TEST-021..033 siguen sin mapeo 1:1 certificado y no se marcan `PASS` individualmente. TEST-018 (envío real) y TEST-020 (flujo completo en Telegram móvil) no están ejecutados de forma real.
 
 Las pruebas TEST-021 a TEST-033 y los criterios AC-017 a AC-024 se definen en `04_criterios_aceptacion_verificables.md`. Endpoints añadidos al plan y aceptados (G-05): `GET /api/me`, `GET/PUT /api/professionals/{id}/availability`, `GET/POST/PATCH /api/zones`, `GET /api/clients`, `GET/PATCH /api/clients/{id}`, `GET /api/appointments/{id}` (incluye el historial de cambios). Con el historial dentro del detalle y el historial del cliente por `GET /api/appointments?client_id`, no se añaden rutas redundantes.
 

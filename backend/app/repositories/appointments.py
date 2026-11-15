@@ -1,7 +1,7 @@
 import datetime as dt
 from collections.abc import Iterable
 
-from sqlalchemy import and_, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Appointment, AppointmentHistory, AppointmentStatus, Client, Professional, Service
@@ -109,7 +109,7 @@ def search(
         conditions.append(Appointment.client_id == client_id)
     stmt = (
         select(Appointment)
-        .where(and_(*conditions))
+        .where(*conditions)
         .order_by(Appointment.start_at, Appointment.id)
         .limit(limit)
         .offset(offset)

@@ -1,6 +1,6 @@
 # Fase 2 — Criterios de aceptación verificables
 
-Cada AC del plan se traduce a una prueba automatizable o manual. Los datos base son una fixture de prueba aislada (negocio ficticio, servicios de 30 y 60 min, horario 09:00–18:00 con pausa 13:00–14:00, dos profesionales). Estado inicial de todas: `NOT RUN`.
+Cada AC del plan se traduce a una prueba automatizable o manual. Los datos base son una fixture de prueba aislada (negocio ficticio, servicios de 30 y 60 min, horario 09:00–18:00 con pausa 13:00–14:00, dos profesionales). Estado de TEST-001 a TEST-020 (plan): mapeados a funciones reales y ejecutados en verde en la Fase 6, salvo TEST-018 (solo emisor simulado; envío real NOT RUN) y TEST-020 (parcial, NOT RUN) — ver `06_matriz_cobertura_qa.md`. TEST-021 a TEST-033 (definidos en Fase 2) no se marcan individualmente `PASS`: la suite usa numeración propia (TEST-034 en adelante; Fase 6: TEST-124 a 132). La suite completa se ejecutó el 2026-11-15: 168 passed (`docs/evidencias/pytest_fase6_cierre.txt`).
 
 ## 1. AC del plan
 

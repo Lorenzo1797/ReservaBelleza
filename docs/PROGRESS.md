@@ -1,13 +1,31 @@
 # PROGRESS — ReservaBelleza
 
 ## Estado actual
-- **Fase actual:** 5 (Mini App, bot, notificaciones, recordatorios e informes) implementada y verificada localmente; **pendiente de revisión de Lorenzo y de las pruebas reales por HTTPS (paso humano)**. Fases 6 y 7: **pendientes, NO iniciadas**.
+- **Fase actual:** 5 (Mini App, bot, notificaciones, recordatorios e informes) implementada y verificada localmente; **pendiente de revisión de Lorenzo y de las pruebas reales por HTTPS (paso humano)**. Fase 6: ejecutada (ver sección Fase 6). Fase 7: **pendiente, NO iniciada**.
 - **Fases completadas:** 1, 2, 3, 4 (aprobadas) y 5 (implementada, en revisión).
 - **Configuración C (Docker):** resuelta; PostgreSQL 16 operativo en Docker Compose.
 - **Configuración A (Telegram):** `TELEGRAM_BOT_TOKEN` y `TELEGRAM_ADMIN_IDS` configurados por Lorenzo en `.env`; bot real probado por él (`/start`, `/help`, `/ayuda`) y detenido.
 - **Configuración B (HTTPS / `MINI_APP_URL`):** pendiente; corresponde a la Fase 5.
 
+## Fase 6 — Aseguramiento de calidad (ejecutada 2026-11-15; en revisión de Lorenzo)
+- Auditoría de pruebas y matriz TEST-001..020 en `docs/funcional/06_matriz_cobertura_qa.md`; TEST-020 parcial/NOT RUN (una sola cuenta real de Telegram).
+- Pruebas nuevas TEST-124..132 (`backend/tests/test_phase6_qa.py`: 9 funciones, 13 casos por parametrización). Backend: **168 passed**, 1 warning de dependencia (`docs/evidencias/pytest_fase6_cierre.txt`). Frontend: typecheck OK, Vitest 28 passed, build OK, `npm audit` 0, `valibot@1.5.0` (`frontend_fase6_cierre.txt`). Evidencias previas: `pytest_fase6.txt` (163), `pytest_fase6_auditoria.txt` (166).
+- Ajuste final: TEST-005 (pausa del profesional, `test_131`) y TEST-010 (multi-profesional, `test_132`) completados; 3 warnings propios corregidos (`pytest.ini`, `alembic.ini`, `and_()` vacío en `repositories/appointments.py`); el warning de Starlette/httpx es de dependencia.
+- TEST-018 solo con emisor simulado (envío real NOT RUN); TEST-020 parcial/NOT RUN. La integración completa con Telegram **no está aprobada**.
+- Auditoría de cierre: el exit code 2 inicial fue un `ImportError` (`Zone` en lugar de `CoverageZone`) en mi archivo nuevo; la matriz inicial tenía referencias erróneas y se reescribió; se añadió `test_130` por un hueco real (mutaciones no autorizadas sin verificación en BD). Ningún defecto en el código de la aplicación.
+- Defectos nuevos de aplicación: ninguno. L-01, L-02, L-03 y L-05 siguen abiertas; L-04 resuelta en lo técnico (pendiente certificación de Lorenzo).
+- Telegram real: TG-01..03 PASS, TG-04 apertura observada (sin verificación criptográfica evidenciada), TG-06 parcial; TG-05 y TG-07..12 NOT RUN (requieren otras cuentas). Revisión visual (recepcionista, escritorio, tema oscuro, flujo a COMPLETED + informe): NOT RUN.
+- Fase 7: **no iniciada**. Esperando autorización de Lorenzo.
+
 ## Fase 5 — Mini App, bot, notificaciones e informes (implementada, en revisión)
+
+### Cierre técnico y documental (2026-11-15)
+- Estado: **implementada; validación integral NO cerrada** hasta ejecutar la prueba real de Telegram (TG-01 a TG-12, `NOT RUN`).
+- Suites re-ejecutadas sobre el commit `9fb3583`: backend 155 passed; frontend typecheck OK, Vitest 28 passed, build OK, `npm audit` 0, `valibot@1.5.0`. Evidencia regenerada en UTF-8.
+- Documentos completados: `docs/manual_usuario.md`, `docs/evidencias_pruebas_qa.md`, `docs/evidencias_uso_ia.md` (con campos pendientes de Lorenzo), `docs/validacion_telegram.md`; sincronizados `docs/funcional/01`–`05`.
+- BD temporal `reservabelleza_visual`: existía (usuario de PostgreSQL `reserva`) y se eliminó conectando a la base `postgres`; `reservabelleza`, `reservabelleza_test` y los volúmenes no se tocaron. `backend/_visual.py` ya no existe.
+- Limitaciones abiertas, propuestas para Fase 6 (L-01 a L-05 en `docs/funcional/05`): recordatorio con menos de 24 h en el siguiente escaneo; `bot_not_started` no se reencola; negocio sin configurar muestra error genérico; mapeo TEST-001..033 ↔ suite sin certificar; Telegram real sin ejecutar.
+- Fase 6 ejecutada posteriormente (ver arriba); Fase 7: **no iniciada**.
 
 ### Entregado
 - **Mini App (React, sin librerías nuevas):** experiencias de cliente (inicio, servicios, asistente de reserva, mis citas, detalle, perfil), administrador/recepcionista (panel, agenda, solicitudes, crear y confirmar, gestión de servicios, profesionales, personal, clientes, configuración, informes) y profesional (agenda, disponibilidad, completar/no asistió). Rutas protegidas por rol, tema claro/oscuro de Telegram y áreas seguras.
@@ -37,7 +55,7 @@
 4. Probar `/start`, abrir la Mini App y recorrer los roles.
 
 ### Próxima tarea
-Esperar autorización de Lorenzo. Fases 6 y 7 pendientes.
+Esperar autorización de Lorenzo. Fase 6 pendiente de su revisión; Fase 7 pendiente.
 
 ## Fase 4 — Backend business core (completada, en revisión)
 

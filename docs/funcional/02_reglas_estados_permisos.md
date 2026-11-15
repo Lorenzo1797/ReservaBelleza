@@ -108,3 +108,10 @@ Notas:
 - La recepcionista no tiene agenda propia salvo que esté vinculada como profesional; como un usuario tiene un solo rol, no aplica `[PROPUESTO]` (G-07, sin revisar).
 - Acceso a una cita ajena: `403` (o `404` para no revelar existencia, a decidir en Fase 3).
 - Autenticación ausente o inválida: `401`.
+
+### Reglas añadidas en Fase 5 (implementadas)
+- Solo se notifica a usuarios con `bot_started_at`; las notificaciones nunca se envían dentro de la transacción de la cita (ver `03`, 3.5).
+- Recordatorio: una vez por cita y horario, solo `CONFIRMED`, nunca para `COMPLETED`, `NO_SHOW` ni `CANCELLED`.
+- Informes: solo ADMIN (`GET /api/reports/summary`).
+- Interfaz: las rutas de la Mini App se protegen por rol (p. ej. un profesional que abre `/gestion` ve "Sin permiso"); la autoridad real sigue siendo el backend.
+- Marcar `COMPLETED`/`NO_SHOW` está disponible en la interfaz para Admin, Recepción y el profesional asignado, sobre citas `CONFIRMED` ya iniciadas.

@@ -77,6 +77,16 @@ La aprobación técnica de la Fase 4 por Lorenzo cubre estas decisiones de imple
 | Recordatorio a 24 h, una sola vez, no para COMPLETED/NO_SHOW | TEST-116 a 119 | Implementada, pendiente de revisión |
 | Informes (conteos, ocupación, servicios top), solo ADMIN | `GET /api/reports/summary`; TEST-106 a 108 | Implementada, pendiente de revisión |
 
-Limitaciones: confirmación con menos de 24 h recibe el recordatorio en el siguiente escaneo; las filas `bot_not_started` no se reencolan. Pruebas reales en Telegram por HTTPS: NOT RUN (paso humano). Los requisitos de Fabio no se modificaron.
+Limitaciones: ver E.4. Pruebas reales en Telegram por HTTPS: NOT RUN (paso humano). Los requisitos de Fabio no se modificaron.
+
+### E.4 Limitaciones conocidas de Fase 5 (abiertas; tratamiento propuesto en Fase 6, no autorizado aún)
+
+| ID | Limitación | Estado |
+|---|---|---|
+| L-01 | Una cita confirmada con menos de 24 h de antelación puede recibir el recordatorio en el siguiente ciclo de escaneo del despachador (no inmediatamente) | Abierta, no modificada |
+| L-02 | Las notificaciones omitidas con motivo `bot_not_started` no se reencolan automáticamente cuando el usuario inicia el bot después | Abierta, no modificada |
+| L-03 | Un establecimiento sin configurar muestra en la experiencia del cliente un mensaje de error genérico (con el texto del backend y botón de reintentar) en lugar de una pantalla específica | Abierta, no modificada |
+| L-04 | Las pruebas de la Fase 2 (TEST-001 a 033) no tenían mapeo certificado con la suite. Fase 6: TEST-001..020 mapeados a funciones reales (`06_matriz_cobertura_qa.md`); TEST-021..033 siguen sin mapeo 1:1 | Parcialmente resuelta (certificación formal pendiente de Lorenzo) |
+| L-05 | Integración real con Telegram por HTTPS sin ejecutar (`NOT RUN`) | Pendiente de Lorenzo |
 
 Pendiente sin revisar expresamente (siguen `[PROPUESTO]`): G-01, G-06, G-07, G-12, G-13, G-15, D-02 a D-07, D-09, D-10, OPEN-001 a OPEN-005, y la rejilla de 30 min.

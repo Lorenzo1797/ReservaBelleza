@@ -58,6 +58,14 @@ Documentación interactiva en `http://127.0.0.1:8000/docs`. Todos los endpoints 
 
 Recursos: `/api/business`, `/api/services`, `/api/professionals` (+ `/{id}/availability`), `/api/zones`, `/api/availability`, `/api/appointments` (+ `/{id}`, `/{id}/status`), `/api/clients`, `/api/staff/roles` (+ `PATCH /{user_id}`: rol y activación, solo ADMIN). Cada cita guarda nombre, precio y duración del servicio al crearla (migración `0002`). Evidencias de pruebas en `docs/evidencias/`. Informes (`GET /api/reports/summary`), notificaciones (outbox, migración `0003`) y recordatorios 24 h se añadieron en la Fase 5; el bot ofrece `/reservar` y `/mis_citas`. Para producción local con HTTPS: `npm run build` en `frontend` (FastAPI sirve `frontend/dist`), túnel Cloudflare al puerto 8000 y `MINI_APP_URL` en `.env`.
 
+## Documentación
+
+- Manual de usuario y operación: [docs/manual_usuario.md](docs/manual_usuario.md)
+- Validación manual en Telegram real (pendiente de ejecutar): [docs/validacion_telegram.md](docs/validacion_telegram.md)
+- Evidencias de pruebas: [docs/evidencias_pruebas_qa.md](docs/evidencias_pruebas_qa.md) · Uso de IA: [docs/evidencias_uso_ia.md](docs/evidencias_uso_ia.md)
+
+Estado: Fase 5 implementada y con pruebas automatizadas aprobadas (backend 155, frontend 28); la integración real con Telegram por HTTPS **no se ha validado todavía**. Limitaciones conocidas en `docs/funcional/05_hallazgos_y_decisiones_pendientes.md` (E.4).
+
 ## Configuración
 
 Copiar `.env.example` a `.env` y completar los valores localmente. `.env` está excluido de Git.

@@ -1,14 +1,13 @@
-===== npm run typecheck =====
+=== COMMAND: npm run typecheck | 2026-11-15T12:20:08.3070191-05:00 ===
 
 > reservabelleza-frontend@0.1.0 typecheck
 > tsc --noEmit
 
-EXIT_CODE=0
-
-===== npm test -- --run =====
+EXIT_CODE: 0
+=== COMMAND: npm test | 2026-11-15T12:20:08.8991157-05:00 ===
 
 > reservabelleza-frontend@0.1.0 test
-> vitest run --run
+> vitest run
 
 
  RUN  v5.1.0 C:/Users/Lorenzo/Desktop/ReservaBelleza/frontend
@@ -16,12 +15,11 @@ EXIT_CODE=0
 
  Test Files  3 passed (3)
       Tests  28 passed (28)
-   Start at  23:07:12
-   Duration  2.48s (environment 44%, tests 34%, setup 9%, import 7%, transform 5%)
+   Start at  12:20:09
+   Duration  2.11s (environment 46%, tests 37%, setup 8%, import 6%, transform 2%, worker 1%)
 
-EXIT_CODE=0
-
-===== npm run build =====
+EXIT_CODE: 0
+=== COMMAND: npm run build | 2026-11-15T12:20:11.5484531-05:00 ===
 
 > reservabelleza-frontend@0.1.0 build
 > tsc --noEmit && vite build
@@ -35,14 +33,12 @@ dist/index.html                   0.42 kB │ gzip:   0.28 kB
 dist/assets/index-BCNuDY5o.css    8.69 kB │ gzip:   2.49 kB
 dist/assets/index-BV1g-GmX.js   367.21 kB │ gzip: 113.50 kB
 
-[32m✓ built in 184ms[39m
-EXIT_CODE=0
-
-===== npm audit =====
+[32m✓ built in 147ms[39m
+EXIT_CODE: 0
+=== COMMAND: npm audit | 2026-11-15T12:20:12.4255187-05:00 ===
 found 0 vulnerabilities
-EXIT_CODE=0
-
-===== npm ls valibot =====
+EXIT_CODE: 0
+=== COMMAND: npm ls valibot | 2026-11-15T12:20:13.1807221-05:00 ===
 reservabelleza-frontend@0.1.0 C:\Users\Lorenzo\Desktop\ReservaBelleza\frontend
 `-- @telegram-apps/sdk@3.11.8
   +-- @telegram-apps/bridge@2.11.0
@@ -51,5 +47,4 @@ reservabelleza-frontend@0.1.0 C:\Users\Lorenzo\Desktop\ReservaBelleza\frontend
   | `-- valibot@1.5.0 deduped
   `-- valibot@1.5.0
 
-EXIT_CODE=0
-
+EXIT_CODE: 0
