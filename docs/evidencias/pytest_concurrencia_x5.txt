@@ -1,0 +1,161 @@
+﻿
+===== RUN 1 =====
+C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+System.Management.Automation.RemoteException
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Scripts\python.exe
+rootdir: C:\Users\Lorenzo\Desktop\ReservaBelleza\backend
+configfile: pytest.ini
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 7 items
+
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins PASSED [ 14%]
+tests/test_concurrency.py::test_087_lock_is_what_serializes_the_check PASSED [ 28%]
+tests/test_concurrency.py::test_088_parallel_bookings_distinct_slots_all_succeed PASSED [ 42%]
+tests/test_concurrency.py::test_089_concurrent_reschedules_into_same_slot PASSED [ 57%]
+tests/test_concurrency.py::test_104_crossed_professional_changes_do_not_deadlock PASSED [ 71%]
+tests/test_concurrency.py::test_105_professional_locks_are_taken_in_sorted_order PASSED [ 85%]
+tests/test_concurrency.py::test_090_concurrent_cancel_and_confirm_leave_a_consistent_state PASSED [100%]
+
+============================== warnings summary ===============================
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins
+  C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\alembic\config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins
+  C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 7 passed, 2 warnings in 5.41s ========================
+===== RUN 2 =====
+C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+System.Management.Automation.RemoteException
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Scripts\python.exe
+rootdir: C:\Users\Lorenzo\Desktop\ReservaBelleza\backend
+configfile: pytest.ini
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 7 items
+
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins PASSED [ 14%]
+tests/test_concurrency.py::test_087_lock_is_what_serializes_the_check PASSED [ 28%]
+tests/test_concurrency.py::test_088_parallel_bookings_distinct_slots_all_succeed PASSED [ 42%]
+tests/test_concurrency.py::test_089_concurrent_reschedules_into_same_slot PASSED [ 57%]
+tests/test_concurrency.py::test_104_crossed_professional_changes_do_not_deadlock PASSED [ 71%]
+tests/test_concurrency.py::test_105_professional_locks_are_taken_in_sorted_order PASSED [ 85%]
+tests/test_concurrency.py::test_090_concurrent_cancel_and_confirm_leave_a_consistent_state PASSED [100%]
+
+============================== warnings summary ===============================
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins
+  C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\alembic\config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins
+  C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 7 passed, 2 warnings in 6.32s ========================
+===== RUN 3 =====
+C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+System.Management.Automation.RemoteException
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Scripts\python.exe
+rootdir: C:\Users\Lorenzo\Desktop\ReservaBelleza\backend
+configfile: pytest.ini
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 7 items
+
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins PASSED [ 14%]
+tests/test_concurrency.py::test_087_lock_is_what_serializes_the_check PASSED [ 28%]
+tests/test_concurrency.py::test_088_parallel_bookings_distinct_slots_all_succeed PASSED [ 42%]
+tests/test_concurrency.py::test_089_concurrent_reschedules_into_same_slot PASSED [ 57%]
+tests/test_concurrency.py::test_104_crossed_professional_changes_do_not_deadlock PASSED [ 71%]
+tests/test_concurrency.py::test_105_professional_locks_are_taken_in_sorted_order PASSED [ 85%]
+tests/test_concurrency.py::test_090_concurrent_cancel_and_confirm_leave_a_consistent_state PASSED [100%]
+
+============================== warnings summary ===============================
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins
+  C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\alembic\config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins
+  C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 7 passed, 2 warnings in 6.35s ========================
+===== RUN 4 =====
+C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+System.Management.Automation.RemoteException
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Scripts\python.exe
+rootdir: C:\Users\Lorenzo\Desktop\ReservaBelleza\backend
+configfile: pytest.ini
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 7 items
+
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins PASSED [ 14%]
+tests/test_concurrency.py::test_087_lock_is_what_serializes_the_check PASSED [ 28%]
+tests/test_concurrency.py::test_088_parallel_bookings_distinct_slots_all_succeed PASSED [ 42%]
+tests/test_concurrency.py::test_089_concurrent_reschedules_into_same_slot PASSED [ 57%]
+tests/test_concurrency.py::test_104_crossed_professional_changes_do_not_deadlock PASSED [ 71%]
+tests/test_concurrency.py::test_105_professional_locks_are_taken_in_sorted_order PASSED [ 85%]
+tests/test_concurrency.py::test_090_concurrent_cancel_and_confirm_leave_a_consistent_state PASSED [100%]
+
+============================== warnings summary ===============================
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins
+  C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\alembic\config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins
+  C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 7 passed, 2 warnings in 6.54s ========================
+===== RUN 5 =====
+C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+System.Management.Automation.RemoteException
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Scripts\python.exe
+rootdir: C:\Users\Lorenzo\Desktop\ReservaBelleza\backend
+configfile: pytest.ini
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 7 items
+
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins PASSED [ 14%]
+tests/test_concurrency.py::test_087_lock_is_what_serializes_the_check PASSED [ 28%]
+tests/test_concurrency.py::test_088_parallel_bookings_distinct_slots_all_succeed PASSED [ 42%]
+tests/test_concurrency.py::test_089_concurrent_reschedules_into_same_slot PASSED [ 57%]
+tests/test_concurrency.py::test_104_crossed_professional_changes_do_not_deadlock PASSED [ 71%]
+tests/test_concurrency.py::test_105_professional_locks_are_taken_in_sorted_order PASSED [ 85%]
+tests/test_concurrency.py::test_090_concurrent_cancel_and_confirm_leave_a_consistent_state PASSED [100%]
+
+============================== warnings summary ===============================
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins
+  C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\alembic\config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+
+tests/test_concurrency.py::test_008_parallel_bookings_same_slot_only_one_wins
+  C:\Users\Lorenzo\Desktop\ReservaBelleza\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 7 passed, 2 warnings in 6.24s ========================
