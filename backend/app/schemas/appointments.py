@@ -26,6 +26,8 @@ class AppointmentCreate(BaseModel):
     client: ClientData | None = None
     on_behalf_of_client_id: int | None = None
     confirm: bool = False
+    # D-8: el personal acepta crear un cliente nuevo aunque ya exista uno con el mismo teléfono.
+    allow_duplicate_client: bool = False
 
     @field_validator("start_at")
     @classmethod
@@ -86,6 +88,7 @@ class AppointmentOut(BaseModel):
     status: AppointmentStatus
     start_at: dt.datetime
     service_end_at: dt.datetime
+    blocked_start_at: dt.datetime | None = None
     blocked_end_at: dt.datetime | None = None
     service: ServiceRef
     professional: ProfessionalRef

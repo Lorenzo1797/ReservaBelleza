@@ -25,6 +25,7 @@ from app.schemas.catalog import (
     ZoneIn,
     ZonePatch,
 )
+from app.services import schedule_impact as impact
 from app.services.auth_service import AuthContext
 from app.services.business_service import ensure_no_overlap, require_business
 
@@ -121,6 +122,8 @@ def update_professional(
     _reject_nulls(changes, ("name", "active"))
     if changes.get("active") and not pro.active:
         _ensure_independent_limit(business, db, exclude_id=pro.id)
+    if changes.get("active") is False and pro.active:
+        impact.ensure_no_future_appointments(db, pro.id)
     if "telegram_user_id" in changes:
         _ensure_telegram_free(db, changes["telegram_user_id"], pro.id)
     for key in ("name", "telegram_user_id", "active"):
@@ -151,11 +154,24 @@ def read_availability(db: Session, professional_id: int) -> list[Availability]:
     return repo.get_availability(db, professional_id)
 
 
-def write_availability(db: Session, professional_id: int, data: AvailabilityIn) -> list[Availability]:
+def write_availability(
+    db: Session, professional_id: int, data: AvailabilityIn, actor_user_id: int | None = None
+) -> list[Availability]:
     # El bloqueo de la fila serializa el reemplazo frente a reservas concurrentes (D-05: las citas no se tocan).
     if repo.get_professional(db, professional_id, lock=True) is None:
         raise AppError(404, "professional_not_found", "Profesional inexistente")
     ensure_no_overlap(data.intervals)
+    business = repo.get_business(db)
+    business_rows = [(h.weekday, h.start_time, h.end_time) for h in business.hours] if business else []
+    new_rows = [(i.weekday, i.start_time, i.end_time) for i in data.intervals]
+    affected = impact.newly_outside(
+        db,
+        old_business=business_rows,
+        new_business=business_rows,
+        professional_id=professional_id,
+        new_pro_rows=new_rows,
+    )
+    impact.require_confirmation(db, affected, data.confirm_impact, "disponibilidad")
     rows = [
         Availability(
             professional_id=professional_id,
@@ -166,6 +182,7 @@ def write_availability(db: Session, professional_id: int, data: AvailabilityIn) 
         for i in data.intervals
     ]
     repo.replace_availability(db, professional_id, rows)
+    impact.record_impact(db, affected, actor_user_id, "disponibilidad")
     db.commit()
     return repo.get_availability(db, professional_id)
 

@@ -38,3 +38,28 @@ La IA asiste; el estudiante decide y valida mediante pruebas (plan SDD). Resulta
 
 ## 6. Declaración de Lorenzo
 **[PENDIENTE — Lorenzo]** Fechas y duración de las sesiones, prompts clave que desee citar, qué partes revisó línea por línea, y firma/fecha de la declaración de uso crítico de IA.
+
+## 7. Fase 7 (seguridad)
+
+- Aportación de la IA: auditoría de código, pruebas TEST-133..138 y corrección del defecto de enteros fuera de rango (500 → 400).
+- Limitaciones reales: una expectativa errónea de mi prueba (TEST-136) y una ejecución de pytest desde un directorio incorrecto delegada a un subagente, que informó éxito con 12 fallos; se detectó al leer el archivo de evidencia y se repitió.
+- Validación humana de Fase 7: pendiente de completar por Lorenzo.
+
+## 8. Registro estructurado por actividad (agente · tarea · contexto · resultado · validación)
+
+| Agente / herramienta | Tarea | Instrucciones y contexto | Resultado verificable | Validación del estudiante |
+|---|---|---|---|---|
+| Asistente de código (Copilot SDK en VS Code) | Auditoría adversarial de solo lectura (hallazgos D-1..D-11, F-01) | Orden de Lorenzo: auditar sin modificar | Lista de hallazgos con prioridad | Lorenzo revisó y aprobó D-4 y D-11 como alcance; D-6 como riesgo aceptado **[PENDIENTE — Lorenzo: confirmar por escrito]** |
+| Ídem | Sprint de endurecimiento (bloques A–D) | Prompt de Lorenzo con reglas duras: sin commits, sin tocar `.env`, sin inventar resultados | TEST-139..184; `pytest_fase8.txt` (232 passed); `frontend_fase8.txt`; `pip_audit_fase8.txt` | Evidencias reproducibles; revisión humana pendiente |
+| Ídem | Documentos de arquitectura, modelo de datos y matriz de defensa | Sección 9 del prompt | `arquitectura_tecnica.md`, `modelo_datos.md`, `matriz_defensa_fabio.md` | **[PENDIENTE — Lorenzo: revisar que pueda explicarlos]** |
+
+**Aportaciones y limitaciones reales del sprint.** La prueba de concurrencia TEST-143 detectó una carrera que mi primera implementación de D-1 no cubría (validación del profesional antes del bloqueo de fila); se corrigió re-comprobando tras el bloqueo. Subagentes anteriores habían informado éxito con fallos reales, por lo que los resultados del sprint se verificaron contra la salida real y los archivos de evidencia. La prueba de concurrencia no es determinista.
+
+## 9. Agentes del primer proyecto (a completar por Lorenzo)
+
+El repositorio no contiene registro de los agentes usados en el primer proyecto; no se inventa. Lorenzo debe completar:
+
+| Agente / modelo | Tarea | Instrucciones y contexto | Resultado | Validación del estudiante |
+|---|---|---|---|---|
+| **[PENDIENTE — Lorenzo]** | **[PENDIENTE]** | **[PENDIENTE]** | **[PENDIENTE]** | **[PENDIENTE]** |
+| **[PENDIENTE — Lorenzo]** | **[PENDIENTE]** | **[PENDIENTE]** | **[PENDIENTE]** | **[PENDIENTE]** |

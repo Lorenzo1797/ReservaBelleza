@@ -34,3 +34,31 @@ Escenarios cubiertos reutilizando pruebas previas sin cambios: 006–012 y 015�
 **Estado.** 18 de 20 escenarios con pruebas automatizadas en PASS. TEST-018 solo con emisor simulado y TEST-020 parcial/NOT RUN; ninguno certifica la integración real con Telegram, que **no está aprobada**. Limitaciones abiertas: L-01, L-02, L-03, L-05.
 
 La limitación L-04 (mapeo sin certificar) queda **resuelta en lo técnico** por esta matriz; la certificación formal del mapeo corresponde a Lorenzo.
+
+## Addendum Sprint de endurecimiento (TEST-139..184)
+
+`backend/tests/test_phase8_hardening.py` (47 casos). Backend total: **232 passed** (`pytest_fase8.txt`). Estas pruebas no cambian el estado de TEST-001..020, salvo que refuerzan el escenario de domicilio (traslado antes y después: la prueba `test_069` se actualizó a la regla D-3 vigente).
+
+| Hallazgo | Tema | Pruebas | Estado |
+|---|---|---|---|
+| D-1 | Baja de profesional con citas futuras | TEST-139..143 (143: concurrencia; halló y corrigió una carrera real) | PASS |
+| D-2 | Cambio de horario con citas afectadas, confirmación | TEST-144..150 | PASS |
+| D-3 | Traslado antes y después | TEST-151..158 | PASS |
+| D-7 | Reprogramación con validación completa | TEST-159..166 | PASS |
+| D-5 | Definiciones de informes | TEST-167 (backend) + 1 prueba Vitest de etiquetas | PASS |
+| D-8 | Posible cliente duplicado | TEST-168..172 | PASS |
+| D-9 | Escape de comodines en búsqueda | TEST-173..174 | PASS |
+| D-10 | Límites horarios (23:59, sin turnos nocturnos) | TEST-175..178 | PASS |
+| F-01 | `DataError` sin filtrar internos | TEST-179..180 | PASS |
+| 7.3 | Cabeceras de seguridad | TEST-181 | PASS |
+| 7.2 | Conmutador de documentación | TEST-182 | PASS |
+| 7.4 | CORS | TEST-183 | PASS |
+| 7.7 | Instancia única del bot | TEST-184 | PASS |
+| D-6 | Sin `btree_gist` | — | Riesgo aceptado |
+| D-4, D-11 | Cliente no cancela; un establecimiento | — | Decisión de alcance |
+
+Mantienen estado sin cambios: TEST-018 solo con emisor simulado (envío real por Telegram NOT RUN), TEST-020 parcial/NOT RUN, TG-05 y TG-07..12 NOT RUN; limitaciones L-01, L-02, L-03 y L-05 abiertas. La integración completa con Telegram **no está aprobada**. Frontend: 31 pruebas Vitest (3 nuevas para D-1/D-2/D-5).
+
+## Addendum Fase 7
+
+TEST-133..138 (ackend/tests/test_phase7_security.py) cubren seguridad (rangos enteros, errores genéricos, CORS, notas, IDOR, secretos). No modifican el estado de TEST-001..020. Backend total: 185 passed. Ver docs/evidencias_seguridad.md.

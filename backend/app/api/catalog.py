@@ -47,8 +47,8 @@ def get_business(db: Session = Depends(get_db), _: AuthContext = Depends(get_cur
 
 
 @router.put("/business", response_model=BusinessOut)
-def put_business(data: BusinessIn, db: Session = Depends(get_db), _: AuthContext = Depends(admin_only)):
-    return business_service.business_out(business_service.save_business(db, data))
+def put_business(data: BusinessIn, db: Session = Depends(get_db), ctx: AuthContext = Depends(admin_only)):
+    return business_service.business_out(business_service.save_business(db, data, ctx.user.id))
 
 
 # ---- Servicios --------------------------------------------------------------
@@ -133,7 +133,7 @@ def put_weekly_availability(
     ctx: AuthContext = Depends(get_current_context),
 ):
     catalog_service.ensure_availability_access(ctx, professional_id, write=True)
-    rows = catalog_service.write_availability(db, professional_id, data)
+    rows = catalog_service.write_availability(db, professional_id, data, ctx.user.id)
     return AvailabilityOut(
         professional_id=professional_id, intervals=[IntervalOut.model_validate(r) for r in rows]
     )

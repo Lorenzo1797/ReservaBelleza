@@ -15,6 +15,7 @@ class Appointment(Base):
         CheckConstraint(sql_in("modality", Modality), name="modality"),
         CheckConstraint("start_at < service_end_at", name="service_interval"),
         CheckConstraint("service_end_at <= blocked_end_at", name="blocked_interval"),
+        CheckConstraint("blocked_start_at <= start_at", name="blocked_start"),
         CheckConstraint(
             "(modality = 'HOME') = (zone_id IS NOT NULL AND address IS NOT NULL)",
             name="home_requires_zone_and_address",
@@ -33,6 +34,7 @@ class Appointment(Base):
     service_name_snapshot: Mapped[str] = mapped_column(String(120))
     price_snapshot: Mapped[Decimal] = mapped_column(Numeric(12, 2))
     duration_minutes_snapshot: Mapped[int] = mapped_column(Integer)
+    blocked_start_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
     start_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
     service_end_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
     blocked_end_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))

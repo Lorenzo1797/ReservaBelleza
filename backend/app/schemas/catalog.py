@@ -36,8 +36,8 @@ class BusinessIn(BaseModel):
     contact: str | None = Field(default=None, max_length=120)
     home_service_enabled: bool = False
     hours: list[IntervalIn] = Field(default_factory=list, max_length=70)
-
-    @field_validator("name", "category")
+    # D-2: el administrador acepta que citas futuras queden fuera del nuevo horario (se conservan).
+    confirm_impact: bool = False
     @classmethod
     def _not_blank(cls, value: str) -> str:
         value = value.strip()
@@ -59,6 +59,7 @@ class BusinessOut(BaseModel):
 
 class AvailabilityIn(BaseModel):
     intervals: list[IntervalIn] = Field(max_length=70)
+    confirm_impact: bool = False
 
 
 class AvailabilityOut(BaseModel):

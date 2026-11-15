@@ -64,9 +64,18 @@ Recursos: `/api/business`, `/api/services`, `/api/professionals` (+ `/{id}/avail
 - Validación manual en Telegram real (pendiente de ejecutar): [docs/validacion_telegram.md](docs/validacion_telegram.md)
 - Evidencias de pruebas: [docs/evidencias_pruebas_qa.md](docs/evidencias_pruebas_qa.md) · Uso de IA: [docs/evidencias_uso_ia.md](docs/evidencias_uso_ia.md)
 
-Estado: Fase 5 implementada y con pruebas automatizadas aprobadas (backend 155, frontend 28); la integración real con Telegram por HTTPS **no se ha validado todavía**. Limitaciones conocidas en `docs/funcional/05_hallazgos_y_decisiones_pendientes.md` (E.4).
+- Seguridad: [docs/evidencias_seguridad.md](docs/evidencias_seguridad.md) · Entrega: [docs/checklist_entrega.md](docs/checklist_entrega.md) · Demostración: [docs/guion_demostracion.md](docs/guion_demostracion.md)
+
+## Arquitectura
+
+Telegram (bot aiogram 3 + Mini App React) → FastAPI (`/api`, sesión Bearer emitida tras validar `initData` con HMAC) → PostgreSQL 16 (SQLAlchemy + Alembic). El bot y un job de recordatorios envían notificaciones mediante una tabla outbox; FastAPI sirve `frontend/dist`. El rol se resuelve siempre en el servidor.
+
+## Estado y pruebas
+
+Fases 1–6 completadas; Fase 7 (seguridad y entrega) y un sprint posterior de endurecimiento ejecutados, pendientes de revisión de Lorenzo. Pruebas automatizadas: backend **232 passed**, frontend **31 passed**, `npm audit` 0 vulnerabilidades, `pip-audit` sin vulnerabilidades conocidas. El MVP **no está certificado para producción**. La integración real con Telegram por HTTPS está parcialmente validada (TG-01..03 PASS, TG-04 apertura observada; el resto NOT RUN). Cloudflare Quick Tunnel es temporal, solo para demostración. Limitaciones conocidas (L-01, L-02, L-03, L-05) en `docs/funcional/05_hallazgos_y_decisiones_pendientes.md` y `docs/evidencias_seguridad.md`. Documentos técnicos: `docs/arquitectura_tecnica.md`, `docs/modelo_datos.md`, `docs/matriz_defensa_fabio.md`. Con `ENABLE_API_DOCS=false` se desactivan Swagger/ReDoc/OpenAPI; solo debe ejecutarse una instancia del bot (`python -m app.bot`). La integración real con Telegram por HTTPS está parcialmente validada (TG-01..03 PASS, TG-04 apertura observada; el resto NOT RUN). Cloudflare Quick Tunnel es temporal, solo para demostración. Limitaciones conocidas (L-01, L-02, L-03, L-05) en `docs/funcional/05_hallazgos_y_decisiones_pendientes.md` y `docs/evidencias_seguridad.md`.
 
 ## Configuración
 
 Copiar `.env.example` a `.env` y completar los valores localmente. `.env` está excluido de Git.
+Variables: `DATABASE_URL`, `JWT_SECRET_KEY` (mínimo 32 caracteres), `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_IDS`, `MINI_APP_URL`, `CORS_ORIGINS` (sin valores en este documento).
 `TELEGRAM_BOT_TOKEN` (de @BotFather) y `TELEGRAM_ADMIN_IDS` se escriben solo en `.env`. `MINI_APP_URL` debe ser una URL HTTPS pública (túnel); mientras esté vacía, el bot no muestra el botón de la Mini App.

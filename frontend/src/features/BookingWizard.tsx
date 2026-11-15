@@ -61,6 +61,7 @@ function Wizard({ catalog, staff }: { catalog: Catalog; staff: boolean }) {
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
+  const [lastConfirm, setLastConfirm] = useState(false);
 
   const homePossible = !!service && business.home_service_enabled && service.home_service_enabled && zones.length > 0;
   const steps: Step[] = useMemo(
@@ -95,10 +96,11 @@ function Wizard({ catalog, staff }: { catalog: Catalog; staff: boolean }) {
     summary: true,
   };
 
-  const submit = async (confirm: boolean) => {
+  const submit = async (confirm: boolean, allowDuplicate = false) => {
     if (!service || !slot) return;
     setBusy(true);
     setError(null);
+    setLastConfirm(confirm);
     try {
       const created = await api.createAppointment({
         service_id: service.id,
@@ -115,6 +117,7 @@ function Wizard({ catalog, staff }: { catalog: Catalog; staff: boolean }) {
             ? { client: { name: "-", phone: phone.trim() } }
             : {}),
         confirm: staff && confirm,
+        ...(allowDuplicate ? { allow_duplicate_client: true } : {}),
       });
       navigate(`/citas/${created.id}`, { replace: true, state: { justCreated: true } });
     } catch (e) {
@@ -256,8 +259,16 @@ function Wizard({ catalog, staff }: { catalog: Catalog; staff: boolean }) {
           )}
           {error && (
             <Notice kind="error">
-              {error.message}
-              {error.status === 409 && (
+              {errorMessage(error)}
+              {error.code === "possible_duplicate_client" && (
+                <>
+                  <p className="small">Si es otra persona, puedes crearla igualmente. No se fusionan clientes.</p>
+                  <Button variant="secondary" disabled={busy} onClick={() => submit(lastConfirm, true)}>
+                    Crear de todos modos
+                  </Button>
+                </>
+              )}
+              {error.status === 409 && error.code !== "possible_duplicate_client" && (
                 <Button variant="secondary" onClick={() => { setSlot(null); setRefreshKey((k) => k + 1); setStep("when"); setError(null); }}>
                   Ver horarios actualizados
                 </Button>

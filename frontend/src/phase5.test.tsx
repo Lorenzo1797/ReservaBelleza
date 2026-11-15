@@ -260,7 +260,57 @@ describe("administración", () => {
     const user = userEvent.setup();
     renderAt("/disponibilidad");
     await user.click(await screen.findByRole("button", { name: "Guardar disponibilidad" }));
-    await waitFor(() => expect(save).toHaveBeenCalledWith(2, [{ weekday: 0, start_time: "09:00:00", end_time: "13:00:00" }]));
+    await waitFor(() => expect(save).toHaveBeenCalledWith(2, [{ weekday: 0, start_time: "09:00:00", end_time: "13:00:00" }], false));
     expect(await screen.findByText("Disponibilidad guardada.")).toBeInTheDocument();
+  });
+
+  it("D-2: pide confirmación explícita y reenvía con confirm_impact solo al aceptar", async () => {
+    login("PROFESSIONAL", 2);
+    vi.spyOn(api, "availabilityOf").mockResolvedValue({ professional_id: 2, intervals: [{ weekday: 0, start_time: "09:00:00", end_time: "13:00:00" }] });
+    const impact = new ApiError(409, "schedule_change_affects_appointments", "El cambio deja 1 cita fuera del horario.", [
+      { appointment_id: 5, start_at: `${localDate()}T18:00:00-05:00`, service: "Corte", professional: "Marta", status: "PENDING" },
+    ]);
+    const save = vi.spyOn(api, "saveAvailability").mockRejectedValueOnce(impact).mockResolvedValueOnce({ professional_id: 2, intervals: [] });
+    const user = userEvent.setup();
+    renderAt("/disponibilidad");
+    await user.click(await screen.findByRole("button", { name: "Guardar disponibilidad" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent("Corte");
+    expect(save).toHaveBeenCalledTimes(1);
+    await user.click(within(dialog).getByRole("button", { name: "Guardar de todos modos" }));
+    await waitFor(() => expect(save).toHaveBeenLastCalledWith(2, expect.any(Array), true));
+  });
+
+  it("D-1: el rechazo por citas futuras muestra el motivo y el detalle", async () => {
+    login("ADMIN");
+    vi.spyOn(api, "professionals").mockResolvedValue([{ id: 2, name: "Marta", active: true, service_ids: [] }]);
+    vi.spyOn(api, "services").mockResolvedValue([corte]);
+    vi.spyOn(api, "updateProfessional").mockRejectedValue(
+      new ApiError(409, "professional_has_future_appointments", "Tiene 1 cita futura.", [
+        { appointment_id: 5, start_at: `${localDate()}T18:00:00-05:00`, service: "Corte", status: "CONFIRMED" },
+      ]),
+    );
+    const user = userEvent.setup();
+    renderAt("/gestion/profesionales");
+    await user.click(await screen.findByText("Marta"));
+    await user.click(screen.getByLabelText("Activo"));
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Tiene 1 cita futura.*Corte/);
+  });
+
+  it("D-5: el informe usa Atendidas, Canceladas y Ausencias y aclara el tiempo comprometido", async () => {
+    login("ADMIN");
+    vi.spyOn(api, "report").mockResolvedValue({
+      date_from: "2026-11-01",
+      date_to: "2026-11-30",
+      total: 5,
+      by_status: { PENDING: 1, CONFIRMED: 1, COMPLETED: 1, CANCELLED: 1, NO_SHOW: 1 },
+      occupancy: [],
+      top_services: [],
+    });
+    renderAt("/informes");
+    for (const label of ["Atendidas: 1", "Canceladas: 1", "Ausencias: 1"]) expect(await screen.findByText(label)).toBeInTheDocument();
+    expect(screen.getByText("Tiempo comprometido")).toBeInTheDocument();
+    expect(screen.getByText(/No es tiempo atendido/)).toBeInTheDocument();
   });
 });

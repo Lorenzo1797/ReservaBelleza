@@ -40,7 +40,7 @@ export interface Business {
   hours: Interval[];
 }
 
-export type BusinessInput = Omit<Business, "id">;
+export type BusinessInput = Omit<Business, "id"> & { confirm_impact?: boolean };
 
 export interface Service {
   id: number;
@@ -120,6 +120,7 @@ export interface AppointmentCreate {
   client?: { name: string; phone?: string | null };
   on_behalf_of_client_id?: number | null;
   confirm?: boolean;
+  allow_duplicate_client?: boolean;
 }
 
 export interface AppointmentFilters {

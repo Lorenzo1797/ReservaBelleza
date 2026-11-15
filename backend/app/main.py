@@ -36,15 +36,32 @@ def _serve_frontend(app: FastAPI, dist: Path) -> None:
     app.add_exception_handler(StarletteHTTPException, handler)
 
 
-def create_app() -> FastAPI:
+def create_app(enable_docs: bool | None = None) -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title="ReservaBelleza API", version="0.1.0")
+    docs = settings.enable_api_docs if enable_docs is None else enable_docs
+    app = FastAPI(
+        title="ReservaBelleza API",
+        version="0.1.0",
+        docs_url="/docs" if docs else None,
+        redoc_url="/redoc" if docs else None,
+        openapi_url="/openapi.json" if docs else None,
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.allowed_origins,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
+
+    @app.middleware("http")
+    async def security_headers(request: Request, call_next):
+        # Sin CSP ni X-Frame-Options: Telegram incrusta la Mini App en un WebView/iframe.
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        if request.url.path.startswith("/api/"):
+            response.headers.setdefault("Cache-Control", "no-store")
+        return response
     register_error_handlers(app)
     app.include_router(health.router)
     app.include_router(auth.router)

@@ -60,8 +60,23 @@ export const weekdayOf = (day: string) => (new Date(`${day}T12:00:00${OFFSET}`).
 
 export const hm = (time: string) => time.slice(0, 5);
 
-export const errorMessage = (error: unknown) =>
-  error instanceof ApiError ? error.message : "Ocurrió un error inesperado. Intenta de nuevo.";
+type Detail = { start_at?: string; service?: string; professional?: string; name?: string; phone?: string | null };
+
+/** Líneas legibles de los detalles que devuelve el backend (D-1, D-2 y D-8). */
+export const detailLines = (error: unknown): string[] =>
+  error instanceof ApiError
+    ? (error.details as Detail[]).slice(0, 5).map((d) =>
+        d.start_at
+          ? `${fmtDateTime(d.start_at)} · ${d.service ?? ""}${d.professional ? ` · ${d.professional}` : ""}`
+          : `${d.name ?? ""}${d.phone ? ` · ${d.phone}` : ""}`,
+      )
+    : [];
+
+export const errorMessage = (error: unknown) => {
+  if (!(error instanceof ApiError)) return "Ocurrió un error inesperado. Intenta de nuevo.";
+  const lines = detailLines(error);
+  return lines.length ? `${error.message} ${lines.join("; ")}.` : error.message;
+};
 
 export const sortByStart = <T extends { start_at: string }>(items: T[]) =>
   [...items].sort((a, b) => a.start_at.localeCompare(b.start_at));

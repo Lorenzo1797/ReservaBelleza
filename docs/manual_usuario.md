@@ -34,12 +34,13 @@ Pestañas: Panel · Agenda · Solicitudes · Gestión · Perfil.
 - **Personal (Gestión → Personal):** «Dar acceso» con el ID de Telegram y el rol (Recepcionista o Profesional; un Profesional requiere elegir el profesional vinculado), «Registrar». En cada fila se cambia el rol y se activa/desactiva el acceso («Desactivar» pide confirmación). Desactivar conserva citas e historial. Un ID de `TELEGRAM_ADMIN_IDS` no se puede revocar.
 - **Citas:** Solicitudes (Confirmar/Cancelar), Agenda diaria con filtro por profesional, detalle de cita (Confirmar cita, Reprogramar, Cancelar cita con confirmación, Marcar completada, No asistió, historial), Crear cita (§3.2).
 - **Clientes (Gestión → Clientes):** búsqueda, edición de nombre, teléfono y notas, historial.
-- **Informes:** rango de fechas; total por estado, ocupación por profesional y servicios más reservados.
+- **Informes:** rango de fechas; total por estado (Pendientes, Confirmadas, Atendidas = COMPLETED, Canceladas, Ausencias = NO_SHOW), "Tiempo comprometido" por profesional (no es tiempo atendido) y servicios más reservados (sin canceladas).
+- **Avisos de confirmación (administrador):** al desactivar un profesional con citas futuras la aplicación lo rechaza y lista las citas; al guardar un horario que deja citas fuera pide confirmar con "Guardar de todos modos" (las citas no se cancelan y quedan anotadas en su historial).
 
 ### 3.2 Recepcionista
 Pestañas: Agenda · Solicitudes · Crear cita · Clientes · Perfil. No tiene Gestión, Configuración, Personal ni Informes.
 - **Solicitudes:** Confirmar o Cancelar solicitudes pendientes. Una solicitud cuya hora ya pasó no puede confirmarse (error de cita ya iniciada).
-- **Crear cita:** asistente en pasos: servicio → modalidad (en el establecimiento o a domicilio con zona y dirección) → fecha y hora → cliente (buscar o registrar nuevo) → revisión. Al final: «Crear (pendiente)» o «Crear y confirmar».
+- **Crear cita:** asistente en pasos: servicio → modalidad (en el establecimiento o a domicilio con zona y dirección) → fecha y hora → cliente (buscar o registrar nuevo) → revisión. Al final: «Crear (pendiente)» o «Crear y confirmar». Si el cliente nuevo coincide por teléfono o nombre con uno existente, aparece una advertencia con «Crear de todos modos». En domicilio se reserva también el tiempo de traslado antes y después del servicio (estimación manual por zona).
 - **Agenda y detalle:** consultar, reprogramar, cancelar, marcar completada o no asistió (solo citas confirmadas ya iniciadas).
 - **Clientes:** buscar, editar y ver historial.
 

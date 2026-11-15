@@ -67,19 +67,18 @@ def ensure_slot_free(
     db: Session,
     business: Business,
     professional_id: int,
-    start: dt.datetime,
-    blocked_end: dt.datetime,
+    span: scheduling.Span,
     *,
     exclude_id: int | None = None,
 ) -> None:
     """Debe ejecutarse con el profesional bloqueado (FOR UPDATE) para ser atómico."""
-    day = start.astimezone(TZ).date()
+    day = span.start.astimezone(TZ).date()
     windows = free_windows(db, business, professional_id, day)
-    if not scheduling.fits(windows, start, blocked_end):
+    if not scheduling.fits(windows, span.blocked_start, span.blocked_end):
         raise AppError(409, "outside_schedule", "El horario queda fuera de la disponibilidad")
     day_start, day_end = day_bounds(day)
     busy = appt_repo.active_intervals(db, professional_id, day_start, day_end, exclude_id=exclude_id)
-    if scheduling.overlaps(busy, start, blocked_end):
+    if scheduling.overlaps(busy, span.blocked_start, span.blocked_end):
         raise AppError(409, "slot_conflict", "El horario ya no está disponible")
 
 
@@ -88,11 +87,12 @@ def compute_slots(
     business: Business,
     professional_id: int,
     day: dt.date,
-    blocked: dt.timedelta,
+    duration: dt.timedelta,
+    travel: dt.timedelta = dt.timedelta(0),
 ) -> list[dt.datetime]:
     windows = free_windows(db, business, professional_id, day)
     if not windows:
         return []
     day_start, day_end = day_bounds(day)
     busy = appt_repo.active_intervals(db, professional_id, day_start, day_end)
-    return scheduling.candidate_slots(windows, busy, blocked, now_utc())
+    return scheduling.candidate_slots(windows, busy, duration + travel, now_utc(), lead=travel)

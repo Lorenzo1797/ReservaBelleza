@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     notifications_enabled: bool = True
     notification_poll_seconds: int = 5
     reminder_scan_seconds: int = 300
+    enable_api_docs: bool = True
+
     @field_validator("database_url")
     @classmethod
     def _postgres_only(cls, value: str) -> str:

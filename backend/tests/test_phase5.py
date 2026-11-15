@@ -49,6 +49,7 @@ def _confirmed_in(db, world, hours: float, who=CLIENT_TG) -> int:
     appt = db.get(Appointment, appt_id)
     start = (now_utc() + dt.timedelta(hours=hours)).replace(second=0, microsecond=0)
     appt.start_at, appt.service_end_at = start, start + dt.timedelta(hours=1)
+    appt.blocked_start_at = appt.start_at
     appt.blocked_end_at = appt.service_end_at
     db.commit()
     return appt_id

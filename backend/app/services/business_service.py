@@ -7,6 +7,7 @@ from app.errors import AppError
 from app.models import Business, BusinessHours, OperationMode
 from app.repositories import catalog as repo
 from app.schemas.catalog import BusinessIn, BusinessOut, IntervalIn, IntervalOut
+from app.services import schedule_impact as impact
 
 
 def require_business(db: Session, *, lock: bool = False) -> Business:
@@ -41,7 +42,7 @@ def business_out(business: Business) -> BusinessOut:
     )
 
 
-def save_business(db: Session, data: BusinessIn) -> Business:
+def save_business(db: Session, data: BusinessIn, actor_user_id: int | None = None) -> Business:
     """Crea o reemplaza el único establecimiento de la instalación."""
     ensure_no_overlap(data.hours)
     business = repo.get_business(db, lock=True)
@@ -54,9 +55,17 @@ def save_business(db: Session, data: BusinessIn) -> Business:
                 "invalid_mode_change",
                 "El modo INDEPENDENT requiere exactamente un profesional activo",
             )
+    affected = []
     if business is None:
         business = Business()
         db.add(business)
+    else:
+        affected = impact.newly_outside(
+            db,
+            old_business=[(h.weekday, h.start_time, h.end_time) for h in business.hours],
+            new_business=[(h.weekday, h.start_time, h.end_time) for h in data.hours],
+        )
+        impact.require_confirmation(db, affected, data.confirm_impact, "horario del establecimiento")
     business.name = data.name
     business.category = data.category
     business.operation_mode = data.operation_mode.value
@@ -67,6 +76,7 @@ def save_business(db: Session, data: BusinessIn) -> Business:
         BusinessHours(weekday=h.weekday, start_time=h.start_time, end_time=h.end_time)
         for h in data.hours
     ]
+    impact.record_impact(db, affected, actor_user_id, "horario del establecimiento")
     try:
         db.commit()
     except IntegrityError as exc:

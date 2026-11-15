@@ -106,3 +106,20 @@ Implementadas en `backend/tests/test_phase4_adjustments.py` (091–103) y `backe
 Frontend (Vitest, 28 pruebas en 3 archivos, sin ID TEST propio): navegación por rol, asistente de reserva, 409, negocio sin configurar, agenda, confirmar, `appointment_started`, restricciones del profesional, contacto del cliente, confirmación de desactivación de personal, 403, informe y disponibilidad. Evidencias: `docs/evidencias/pytest_fase5.txt` (155 passed) y `frontend_fase5.txt`.
 
 TEST-008 (concurrencia) usa dos transacciones reales contra PostgreSQL; no se simula.
+
+## 6. Sprint de endurecimiento: TEST-139 a TEST-184 (`backend/tests/test_phase8_hardening.py`, 47 casos, todos PASS)
+
+| Rango | Objetivo |
+|---|---|
+| TEST-139..143 | D-1 baja de profesional con citas futuras; 143 concurrencia (halló y corrigió una carrera) |
+| TEST-144..150 | D-2 confirmación explícita al cambiar horarios (negocio y profesional) y nota en historial |
+| TEST-151..158 | D-3 traslado antes y después; coherencia entre franjas ofrecidas y reserva |
+| TEST-159..166 | D-7 reprogramación con validación completa |
+| TEST-167 | D-5 definiciones de informes |
+| TEST-168..172 | D-8 posible cliente duplicado |
+| TEST-173..174 | D-9 escape de `%` y `_` |
+| TEST-175..178 | D-10 límites horarios |
+| TEST-179..180 | F-01 `DataError` |
+| TEST-181 / 182 / 183 / 184 | Cabeceras / conmutador de docs / CORS / bloqueo de instancia del bot |
+
+Frontend: Vitest 31 pruebas (3 nuevas: diálogo D-2, mensaje D-1, etiquetas D-5). El diálogo D-8 no tiene prueba de interfaz. Resultados reales: `pytest_fase8.txt` (232 passed), `frontend_fase8.txt`. Estas pruebas se asocian a los hallazgos, no a RF nuevos; los RF existentes conservan sus AC.

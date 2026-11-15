@@ -1,20 +1,29 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { api } from "../api/client";
+import { api, ApiError } from "../api/client";
 import type { Business, Client, Interval, OperationMode, Role, Service, ServiceInput, StaffMember, Zone } from "../api/types";
 import { WeeklyEditor, intervalsError } from "../features/WeeklyEditor";
 import { BookingWizard } from "../features/BookingWizard";
-import { ROLE_LABEL, STATUS_LABEL, addDays, errorMessage, localDate, money } from "../lib/format";
+import { ROLE_LABEL, addDays, errorMessage, localDate, money } from "../lib/format";
 import { useAsync } from "../lib/useAsync";
 import { Async, Button, Card, ConfirmDialog, Empty, Field, Notice } from "../ui";
 import { PageHeader } from "../ui/Layout";
+
+/** Definiciones del informe (D-5): Atendidas = COMPLETED, Canceladas = CANCELLED, Ausencias = NO_SHOW. */
+const REPORT_LABEL: Record<string, string> = {
+  PENDING: "Pendientes",
+  CONFIRMED: "Confirmadas",
+  COMPLETED: "Atendidas",
+  CANCELLED: "Canceladas",
+  NO_SHOW: "Ausencias",
+};
 
 /** Ejecuta una operación mostrando un aviso de éxito o el error del backend. */
 function useAction() {
   const [message, setMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const run = async (fn: () => Promise<unknown>, ok: string, after?: () => void) => {
+  const run = async (fn: () => Promise<unknown>, ok: string, after?: () => void, handled?: (e: unknown) => boolean) => {
     setBusy(true);
     setMessage(null);
     try {
@@ -22,7 +31,7 @@ function useAction() {
       setMessage({ kind: "success", text: ok });
       after?.();
     } catch (e) {
-      setMessage({ kind: "error", text: errorMessage(e) });
+      if (!handled?.(e)) setMessage({ kind: "error", text: errorMessage(e) });
     } finally {
       setBusy(false);
     }
@@ -368,6 +377,7 @@ export function SettingsPage() {
   const [form, setForm] = useState<Omit<Business, "id" | "hours">>({ name: "", category: "Belleza", operation_mode: "INDEPENDENT" as OperationMode, address: "", contact: "", home_service_enabled: false });
   const [hours, setHours] = useState<Interval[]>([]);
   const [zone, setZone] = useState({ name: "", travel_minutes: "15" });
+  const [impact, setImpact] = useState<ApiError | null>(null);
 
   useEffect(() => {
     if (business.data) {
@@ -378,11 +388,27 @@ export function SettingsPage() {
     }
   }, [business.data]);
 
+  const persist = (confirmImpact: boolean) => {
+    setImpact(null);
+    action.run(
+      () => api.saveBusiness({ ...form, address: form.address || null, contact: form.contact || null, hours, ...(confirmImpact ? { confirm_impact: true } : {}) }),
+      "Configuración guardada.",
+      business.reload,
+      (e) => {
+        if (e instanceof ApiError && e.code === "schedule_change_affects_appointments") {
+          setImpact(e);
+          return true;
+        }
+        return false;
+      },
+    );
+  };
+
   const save = (e: FormEvent) => {
     e.preventDefault();
     const problem = intervalsError(hours);
     if (problem) return action.run(() => Promise.reject(new Error(problem)), "");
-    action.run(() => api.saveBusiness({ ...form, address: form.address || null, contact: form.contact || null, hours }), "Configuración guardada.", business.reload);
+    persist(false);
   };
 
   return (
@@ -444,6 +470,15 @@ export function SettingsPage() {
             ))
           }
         </Async>
+        {impact && (
+          <ConfirmDialog
+            title="Hay citas fuera del nuevo horario"
+            message={`${errorMessage(impact)} Las citas se conservan y quedan registradas en su historial. ¿Guardar de todos modos?`}
+            confirmLabel="Guardar de todos modos"
+            onConfirm={() => persist(true)}
+            onCancel={() => setImpact(null)}
+          />
+        )}
       </div>
     </>
   );
@@ -467,12 +502,13 @@ export function ReportsPage() {
             <>
               <Card>
                 <span className="stat">{r.total}</span>
-                <span className="muted small">Citas en el periodo</span>
+                <span className="muted small">Citas en el periodo (todos los estados)</span>
                 <ul className="plain">
-                  {Object.entries(r.by_status).map(([k, v]) => <li key={k}>{STATUS_LABEL[k as keyof typeof STATUS_LABEL] ?? k}: {v}</li>)}
+                  {Object.entries(r.by_status).map(([k, v]) => <li key={k}>{REPORT_LABEL[k] ?? k}: {v}</li>)}
                 </ul>
               </Card>
-              <h2>Ocupación</h2>
+              <h2>Tiempo comprometido</h2>
+              <p className="muted small">Minutos reservados en citas no canceladas sobre los minutos disponibles. No es tiempo atendido.</p>
               {r.occupancy.length ? r.occupancy.map((o) => (
                 <Card key={o.professional_id}>
                   <div className="between"><strong>{o.name}</strong><span>{o.occupancy_percent}%</span></div>
@@ -481,6 +517,7 @@ export function ReportsPage() {
                 </Card>
               )) : <p className="muted">Sin profesionales activos.</p>}
               <h2>Servicios más reservados</h2>
+              <p className="muted small">Citas no canceladas por servicio.</p>
               {r.top_services.length ? (
                 <Card><ol className="plain">{r.top_services.map((s) => <li key={s.service_id}>{s.name} · {s.appointments}</li>)}</ol></Card>
               ) : <p className="muted">Sin datos en este periodo.</p>}

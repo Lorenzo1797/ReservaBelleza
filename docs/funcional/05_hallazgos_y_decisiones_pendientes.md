@@ -90,3 +90,33 @@ Limitaciones: ver E.4. Pruebas reales en Telegram por HTTPS: NOT RUN (paso human
 | L-05 | Integración real con Telegram por HTTPS sin ejecutar (`NOT RUN`) | Pendiente de Lorenzo |
 
 Pendiente sin revisar expresamente (siguen `[PROPUESTO]`): G-01, G-06, G-07, G-12, G-13, G-15, D-02 a D-07, D-09, D-10, OPEN-001 a OPEN-005, y la rejilla de 30 min.
+
+## Addendum Fase 7 (seguridad)
+
+- Hallazgo F-01 (IDs/	elegram_user_id fuera de rango entero → HTTP 500): **corregido** (400 invalid_input), regresión TEST-133. Sin cambio de reglas de negocio ni aprobaciones de decisiones [PROPUESTO].
+- Observaciones de riesgo bajo abiertas: Swagger público, sin cabeceras de seguridad HTTP, comodines en búsqueda de clientes, sin guarda de instancia única del bot, pip-audit NOT RUN.
+- L-01, L-02, L-03 y L-05 siguen abiertas.
+
+## Addendum Sprint de endurecimiento (2026-11-15)
+
+Los hallazgos **D-1..D-11 y F-01 de la auditoría adversarial** son una serie distinta de las decisiones D-01..D-10 de la Fase 2. Ninguna decisión `[PROPUESTO]` de la Fase 2 se aprueba aquí.
+
+| Hallazgo | Estado | Notas |
+|---|---|---|
+| D-1 | **Corregido y verificado** (TEST-139..143) | Baja de profesional con citas futuras → 409 `professional_has_future_appointments` con `details`. **Supera en lo implementado** a la propuesta D-04 (que permitía desactivar con citas futuras); D-04 sigue `[PROPUESTO]` para servicios. Debe revisarlo Lorenzo |
+| D-2 | **Corregido y verificado** (TEST-144..150) | Cambio de horario (negocio o profesional) con citas fuera → 409 `schedule_change_affects_appointments`; con `confirm_impact: true` se guarda y se anota en el historial. Las citas **no** se cancelan (coherente con la propuesta D-05, que sigue `[PROPUESTO]`) |
+| D-3 | **Corregido y verificado** (TEST-151..158) | Domicilio bloquea `[inicio − traslado, fin + traslado)`. Sustituye el criterio previo "solo después" de G-14 en lo implementado; requiere revisión de Lorenzo. Traslado = estimación manual por zona |
+| D-4 | Decisión de alcance aprobada | El cliente no cancela por sí mismo |
+| D-5 | **Corregido y verificado** (TEST-167 + Vitest) | Atendidas = COMPLETED; canceladas = CANCELLED; ausencias = NO_SHOW; "tiempo comprometido" ≠ tiempo atendido; más reservados excluye CANCELLED |
+| D-6 | **Riesgo aceptado** | Sin restricción `btree_gist`; el no solapamiento depende de `FOR UPDATE` en la aplicación |
+| D-7 | **Corregido y verificado** (TEST-159..166) | Reprogramar valida como crear |
+| D-8 | **Corregido y verificado** (TEST-168..172) | 409 `possible_duplicate_client`; se omite con `allow_duplicate_client: true` |
+| D-9 | **Corregido y verificado** (TEST-173..174) | Escape de `%` y `_` |
+| D-10 | **Verificado** (TEST-175..178) | Día hasta 23:59; sin turnos nocturnos |
+| D-11 | Decisión de alcance aprobada | Un establecimiento por instalación |
+| F-01 (`DataError`) | **Corregido y verificado** (TEST-179..180) | 400 `invalid_input` solo para SQLSTATE de dato de cliente; resto 500 `internal_error` |
+| Cabeceras, docs, CORS, bot único, pip-audit | **Corregido y verificado** (TEST-181..184; pip-audit exit 0) | `ENABLE_API_DOCS` queda en `true` por defecto; desactivarlo en despliegue es decisión de Lorenzo |
+
+**Riesgo residual:** ventana mínima entre `save_business` (bloquea el negocio) y reservas (bloquean al profesional) para D-2 sobre horario del establecimiento. Aceptado y documentado.
+
+Siguen abiertas L-01, L-02, L-03 y L-05, y NOT RUN TG-05, TG-07..12, revisión visual y envío real de notificaciones.

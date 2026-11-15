@@ -88,3 +88,32 @@ Defectos de Fase 6: (1) error de import en mi prueba nueva (corregido); (2) la m
 Sin sesión: `app::test_086_every_functional_endpoint_requires_session`.
 
 Historial previo declarado por Lorenzo: probó el bot real con `/start`, `/help` y `/ayuda` en Fase 3 (sin Mini App). No hay captura en el repositorio; no se contabiliza aquí como evidencia.
+
+## 5. Fase 7 — Seguridad (2026-11-15)
+
+| ID | Entorno | Acción | Esperado | Observado | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| QA-F7-01 | eservabelleza_test | pytest tests/test_phase7_security.py -v (primer intento) | Verde | 13 failed, 4 passed: 12 × HTTP 500 por enteros fuera de rango (defecto real) y 1 expectativa errónea de mi prueba (TEST-136) | FAIL (corregido) | Registro de la sesión |
+| QA-F7-02 | ídem | Tras handler DataError→400 y ajuste de TEST-136: mismo archivo | Verde | 17 passed (exit 0) | PASS | docs/evidencias/pytest_fase7.txt |
+| QA-F7-03 | ídem | Suite completa lanzada desde la raíz del repo por un subagente | Verde | 12 failed (async no soportado: no cargó ackend/pytest.ini). Error de directorio de ejecución, no de código; se repitió desde ackend | FAIL (entorno, corregido) | Sobrescrito por QA-F7-04 |
+| QA-F7-04 | ídem | cd backend; python -m pytest -v -p no:cacheprovider | Verde | **185 passed**, 1 warning de dependencia, exit 0 | PASS | docs/evidencias/pytest_fase7.txt |
+| QA-F7-05 | Frontend | typecheck, Vitest, build, 
+pm audit, 
+pm ls valibot | Sin errores | Todas exit 0; 28 passed; 0 vulnerabilidades | PASS | docs/evidencias/frontend_fase7.txt |
+| QA-F7-06 | Repo | Escaneo de secretos y git check-ignore | Sin secretos reales | Sin valores reales; 2 falsos positivos (placeholder y clave de prueba) | PASS | docs/evidencias/escaneo_secretos_fase7.txt |
+| QA-F7-07 | Python | pip-audit | — | No instalado; no se instaló | NOT RUN | docs/evidencias/pip_audit_fase7.txt |
+
+## 6. Sprint de endurecimiento (2026-11-15)
+
+| ID | Entorno | Acción | Esperado | Observado | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| QA-F8-01 | reservabelleza_test | Suite completa tras bloques A–C | Verde | 231 passed, 1 failed: TEST-143 reveló una carrera real (reserva aceptada sobre profesional desactivado) | FAIL (defecto de aplicación, corregido) | Registro de la sesión |
+| QA-F8-02 | ídem | `pytest -q -p no:cacheprovider` desde `backend` | Verde | **232 passed**, 1 warning de dependencia, exit 0 | PASS | docs/evidencias/pytest_fase8.txt |
+| QA-F8-03 | Frontend | typecheck, Vitest, build, `npm audit`, `npm ls valibot` | Sin errores | Todos exit 0; 31 tests passed; 0 vulnerabilidades | PASS | docs/evidencias/frontend_fase8.txt |
+| QA-F8-04 | venv de desarrollo | `pip_audit` (pip-audit 2.10.1, instalado solo en el venv) | Sin vulnerabilidades | "No known vulnerabilities found", exit 0 | PASS | docs/evidencias/pip_audit_fase8.txt |
+| QA-F8-05 | Repo | `git check-ignore .env`; `.env` no versionado | Ignorado | `.env` ignorado y ausente de `git ls-files` | PASS | Salida de la sesión |
+| QA-F8-06 | Telegram real | TG-05, TG-07..12; envío real de notificaciones; revisión visual | — | No ejecutadas (una sola cuenta real) | NOT RUN | — |
+
+La concurrencia de TEST-143 no tiene variante determinista: pasa con cualquier orden de hilos. Los diálogos D-1/D-2/D-8 solo se probaron con Vitest; no hay verificación manual en Telegram.
+
+Detalle de controles: docs/evidencias_seguridad.md. Las pruebas de Telegram real siguen como en la sección 3 (TG-05 y TG-07..12 NOT RUN).

@@ -1,10 +1,14 @@
-"""Informe básico para el administrador.
+"""Informe básico para el administrador (definiciones D-5).
 
-Ocupación de un profesional = minutos reservados / minutos disponibles, donde
+- Atendidas = COMPLETED; canceladas = CANCELLED; ausencias = NO_SHOW (conteos por estado de `by_status`).
+- Servicios más reservados = conteo de citas no canceladas (incluye PENDING, CONFIRMED, COMPLETED y NO_SHOW).
+- "Tiempo comprometido" (campos `occupancy_*`/`booked_minutes`, nombre conservado por contrato) = minutos
+  reservados / minutos disponibles. NO es tiempo atendido: cuenta también citas aún no realizadas.
 - disponibles: suma, por cada día del rango, de las ventanas de trabajo (horario del negocio ∩ disponibilidad
   del profesional, sin pausas);
-- reservados: unión de los intervalos [inicio, fin bloqueado) de sus citas no canceladas, recortada a esas
-  ventanas. La unión evita contar dos veces un mismo minuto y el fin bloqueado incluye el desplazamiento.
+- reservados: unión de los intervalos [inicio bloqueado, fin bloqueado) de sus citas no canceladas, recortada a
+  esas ventanas. La unión evita contar dos veces un mismo minuto y el bloqueo incluye el desplazamiento de
+  ida y de vuelta en las citas a domicilio.
 """
 
 import datetime as dt
@@ -75,7 +79,7 @@ def summary(db: Session, date_from: dt.date | None, date_to: dt.date | None) -> 
         busy = scheduling.merge(
             (a_start, a_end)
             for a_start, a_end in db.execute(
-                select(Appointment.start_at, Appointment.blocked_end_at).where(
+                select(Appointment.blocked_start_at, Appointment.blocked_end_at).where(
                     Appointment.professional_id == pro.id, Appointment.status != "CANCELLED", *in_range
                 )
             )

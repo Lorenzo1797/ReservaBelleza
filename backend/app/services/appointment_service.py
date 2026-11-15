@@ -80,6 +80,30 @@ def _own_client(db: Session, ctx: AuthContext, phone: str | None) -> Client:
     return client
 
 
+def _warn_possible_duplicates(db: Session, data: AppointmentCreate) -> None:
+    """D-8: mismo teléfono normalizado => advertencia; el personal decide si crea otro cliente (sin fusiones)."""
+    if data.allow_duplicate_client or data.client is None:
+        return
+    matches = repo.clients_with_phone(db, data.client.phone)
+    if not matches:
+        return
+    wanted = repo.normalize_name(data.client.name)
+    raise AppError(
+        409,
+        "possible_duplicate_client",
+        f"Ya existe(n) {len(matches)} cliente(s) con ese teléfono. Revíselo(s) antes de crear otro.",
+        details=[
+            {
+                "client_id": c.id,
+                "name": c.name,
+                "phone": c.phone,
+                "same_name": repo.normalize_name(c.name) == wanted,
+            }
+            for c in matches[:10]
+        ],
+    )
+
+
 def _resolve_client(db: Session, ctx: AuthContext, data: AppointmentCreate) -> Client:
     phone = data.client.phone if data.client else None
     if ctx.role == Role.CLIENT:
@@ -92,6 +116,7 @@ def _resolve_client(db: Session, ctx: AuthContext, data: AppointmentCreate) -> C
             raise AppError(404, "client_not_found", "Cliente inexistente")
         return client
     if data.client:
+        _warn_possible_duplicates(db, data)
         client = Client(name=data.client.name.strip(), phone=data.client.phone)
         db.add(client)
         db.flush()
@@ -130,6 +155,7 @@ def _build(db: Session, ctx: AuthContext, appts: list[Appointment], *, detail: b
                 status=S(a.status),
                 start_at=a.start_at,
                 service_end_at=a.service_end_at,
+                blocked_start_at=a.blocked_start_at if ctx.role in STAFF else None,
                 blocked_end_at=a.blocked_end_at if ctx.role in STAFF else None,
                 service=ServiceRef(
                     id=a.service_id,
@@ -214,13 +240,17 @@ def create_appointment(db: Session, ctx: AuthContext, data: AppointmentCreate) -
     zone, address = rules.resolve_modality(
         db, business, service, data.modality, data.zone_id, data.address, require_address=True
     )
-    service_end = start + dt.timedelta(minutes=service.duration_minutes)
-    blocked_end = service_end + dt.timedelta(minutes=zone.travel_minutes if zone else 0)
+    span = scheduling.make_span(
+        start,
+        dt.timedelta(minutes=service.duration_minutes),
+        dt.timedelta(minutes=zone.travel_minutes if zone else 0),
+    )
 
     client = _resolve_client(db, ctx, data)
-    if repo.lock_professional(db, pro.id) is None:
-        raise AppError(400, "professional_invalid", "Profesional inexistente")
-    rules.ensure_slot_free(db, business, pro.id, start, blocked_end)
+    locked = repo.lock_professional(db, pro.id)
+    if locked is None or not locked.active:  # puede haberse desactivado mientras esperábamos el bloqueo
+        raise AppError(400, "professional_invalid", "Profesional inexistente o inactivo")
+    rules.ensure_slot_free(db, business, pro.id, span)
 
     status = S.CONFIRMED if data.confirm else S.PENDING
     appt = Appointment(
@@ -230,9 +260,10 @@ def create_appointment(db: Session, ctx: AuthContext, data: AppointmentCreate) -
         service_name_snapshot=service.name,
         price_snapshot=service.price,
         duration_minutes_snapshot=service.duration_minutes,
-        start_at=start,
-        service_end_at=service_end,
-        blocked_end_at=blocked_end,
+        blocked_start_at=span.blocked_start,
+        start_at=span.start,
+        service_end_at=span.service_end,
+        blocked_end_at=span.blocked_end,
         modality=data.modality.value,
         zone_id=zone.id if zone else None,
         address=address,
@@ -374,18 +405,26 @@ def _reschedule(
     if new_start == appt.start_at and new_pro_id == appt.professional_id:
         raise AppError(400, "no_change", "La reprogramación no cambia fecha ni profesional")
     business = require_business(db)
-    if new_pro_id != appt.professional_id:
-        _checked_professional(db, new_pro_id, appt.service_id)
-    if new_start != appt.start_at:
-        rules.validate_horizon(new_start, now)
-        _require_grid(new_start)
-    service_span = appt.service_end_at - appt.start_at
-    travel = appt.blocked_end_at - appt.service_end_at
-    new_service_end = new_start + service_span
-    new_blocked_end = new_service_end + travel
-    rules.ensure_slot_free(db, business, new_pro_id, new_start, new_blocked_end, exclude_id=appt.id)
+    service = catalog_repo.get_service(db, appt.service_id)
+    if service is None or not service.active:
+        raise AppError(400, "service_inactive", "El servicio está inactivo")
+    _checked_professional(db, new_pro_id, appt.service_id)
+    rules.validate_horizon(new_start, now)
+    _require_grid(new_start)
+    zone = None
+    if appt.modality == Modality.HOME.value:
+        zone, _ = rules.resolve_modality(
+            db, business, service, Modality.HOME, appt.zone_id, appt.address, require_address=True
+        )
+    span = scheduling.make_span(
+        new_start,
+        dt.timedelta(minutes=appt.duration_minutes_snapshot),
+        dt.timedelta(minutes=zone.travel_minutes if zone else 0),
+    )
+    rules.ensure_slot_free(db, business, new_pro_id, span, exclude_id=appt.id)
 
-    appt.start_at, appt.service_end_at, appt.blocked_end_at = new_start, new_service_end, new_blocked_end
+    appt.blocked_start_at, appt.start_at = span.blocked_start, span.start
+    appt.service_end_at, appt.blocked_end_at = span.service_end, span.blocked_end
     appt.professional_id = new_pro_id
     appt.reminder_sent_at = None
     return repo.add_history(db, appt.id, ctx.user.id, appt.status, appt.status, data.note or "Reprogramada")

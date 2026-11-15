@@ -25,6 +25,7 @@ def _past_appointment(db, world, status="CONFIRMED", pro=None, hours_ago=3):
         service_name_snapshot="S60",
         price_snapshot=50000,
         duration_minutes_snapshot=60,
+        blocked_start_at=start,
         start_at=start,
         service_end_at=start + timedelta(hours=1),
         blocked_end_at=start + timedelta(hours=1),
@@ -161,8 +162,10 @@ def test_069_home_booking_rules(world):
     r = world.book(RECEPTIONIST_TG, start=at(2, 10), **home)
     assert r.status_code == 201, r.text
     assert r.json()["service_end_at"][11:16] == "11:00" and r.json()["blocked_end_at"][11:16] == "11:30"
+    assert r.json()["blocked_start_at"][11:16] == "09:30"  # D-3: el viaje también se reserva antes
     assert world.book(CLIENT_TG, start=at(2, 11), **home).json()["code"] == "slot_conflict"  # viaje bloquea 11:00-11:30
-    assert world.book(CLIENT_TG, start=at(2, 11, 30), **home).status_code == 201
+    assert world.book(CLIENT_TG, start=at(2, 11, 30), **home).json()["code"] == "slot_conflict"  # su viaje previo invade
+    assert world.book(CLIENT_TG, start=at(2, 12), **home).status_code == 201
     base = dict(modality="HOME", start=at(3, 10))
     assert world.book(CLIENT_TG, **base, address="x").json()["code"] == "zone_invalid"
     assert world.book(CLIENT_TG, **base, zone_id=world.zone_id).json()["code"] == "address_required"

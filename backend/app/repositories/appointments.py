@@ -1,7 +1,9 @@
 import datetime as dt
+import re
+import unicodedata
 from collections.abc import Iterable
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Appointment, AppointmentHistory, AppointmentStatus, Client, Professional, Service
@@ -25,6 +27,16 @@ def get_appointment(db: Session, appointment_id: int, *, lock: bool = False) -> 
     return db.scalar(stmt)
 
 
+def future_active(
+    db: Session, now: dt.datetime, *, professional_id: int | None = None
+) -> list[Appointment]:
+    """Citas PENDING/CONFIRMED que aún no han comenzado."""
+    stmt = select(Appointment).where(Appointment.status.in_(ACTIVE), Appointment.start_at >= now)
+    if professional_id is not None:
+        stmt = stmt.where(Appointment.professional_id == professional_id)
+    return list(db.scalars(stmt.order_by(Appointment.start_at, Appointment.id)))
+
+
 def active_intervals(
     db: Session,
     professional_id: int,
@@ -33,10 +45,10 @@ def active_intervals(
     *,
     exclude_id: int | None = None,
 ) -> list[tuple[dt.datetime, dt.datetime]]:
-    stmt = select(Appointment.start_at, Appointment.blocked_end_at).where(
+    stmt = select(Appointment.blocked_start_at, Appointment.blocked_end_at).where(
         Appointment.professional_id == professional_id,
         Appointment.status.in_(ACTIVE),
-        Appointment.start_at < window_end,
+        Appointment.blocked_start_at < window_end,
         Appointment.blocked_end_at > window_start,
     )
     if exclude_id is not None:
@@ -134,9 +146,36 @@ def client_by_telegram(db: Session, telegram_user_id: int) -> Client | None:
     return db.scalar(select(Client).where(Client.telegram_user_id == telegram_user_id))
 
 
+def _escape_like(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def list_clients(db: Session, *, query: str | None, limit: int, offset: int) -> list[Client]:
     stmt = select(Client).order_by(Client.name, Client.id).limit(limit).offset(offset)
     if query:
-        like = f"%{query}%"
-        stmt = stmt.where(Client.name.ilike(like) | Client.phone.ilike(like))
+        like = f"%{_escape_like(query)}%"
+        stmt = stmt.where(Client.name.ilike(like, escape="\\") | Client.phone.ilike(like, escape="\\"))
     return list(db.scalars(stmt))
+
+
+def normalize_phone(phone: str | None) -> str | None:
+    """Solo dígitos; el prefijo +57 de Colombia se ignora para comparar formatos distintos."""
+    digits = re.sub(r"\D", "", phone or "")
+    if len(digits) == 12 and digits.startswith("57"):
+        digits = digits[2:]
+    return digits or None
+
+
+def normalize_name(name: str) -> str:
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    return " ".join(plain.casefold().split())
+
+
+def clients_with_phone(db: Session, phone: str | None) -> list[Client]:
+    normalized = normalize_phone(phone)
+    if normalized is None:
+        return []
+    digits = func.regexp_replace(Client.phone, r"\D", "", "g")
+    return list(
+        db.scalars(select(Client).where(digits.in_({normalized, "57" + normalized})).order_by(Client.id))
+    )

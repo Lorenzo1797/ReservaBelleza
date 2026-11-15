@@ -5,8 +5,9 @@ import logging
 import sys
 
 from app.bot.factory import BotConfigError, create_bot, create_dispatcher
+from app.bot.instance_lock import acquire_bot_lock, release_bot_lock
 from app.config import get_settings
-from app.database import _session_factory
+from app.database import _session_factory, get_engine
 from app.services.notification_dispatcher import run_loop
 
 
@@ -33,11 +34,17 @@ async def run() -> None:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO)
+    lock = acquire_bot_lock(get_engine())
+    if lock is None:
+        print("Ya hay otra instancia del bot en ejecución; esta se cierra.", file=sys.stderr)
+        raise SystemExit(1)
     try:
         asyncio.run(run())
     except BotConfigError as exc:
         print(f"Error de configuración: {exc}", file=sys.stderr)
         raise SystemExit(1) from exc
+    finally:
+        release_bot_lock(lock)
 
 
 if __name__ == "__main__":

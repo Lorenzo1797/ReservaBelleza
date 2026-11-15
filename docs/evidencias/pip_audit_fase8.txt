@@ -1,0 +1,11 @@
+Comando: python -m pip_audit (venv de desarrollo; pip-audit 2.10.1)
+Fecha: 2026-11-15 14:44
+Codigo de salida: 0
+
+python.exe : No known vulnerabilities found
+En línea: 3 Carácter: 7
++ $o2 = & .\.venv\Scripts\python.exe -m pip_audit 2>&1 | Out-String; $c ...
++       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (No known vulnerabilities found:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

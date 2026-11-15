@@ -110,3 +110,19 @@ Los errores de Telegram se registran y no afectan la cita.
 5. Zona horaria única `America/Bogota`; comparación de intervalos en UTC.
 6. Errores sin trazas internas ni secretos.
 7. Autenticación obligatoria en todo endpoint salvo `POST /api/auth/telegram` y `GET /health`.
+8. `DataError` de la base de datos: 400 `invalid_input` solo para SQLSTATE de dato de cliente (22003, 22001, 22P02, 22007, 22008); cualquier otro → 500 `internal_error` sin detalles internos (F-01).
+9. Cabeceras: `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store` en `/api/`; sin CSP ni `X-Frame-Options` (Mini App incrustada en Telegram).
+10. Swagger/ReDoc/OpenAPI se desactivan con `ENABLE_API_DOCS=false` (por defecto `true`).
+11. El bot adquiere un advisory lock de PostgreSQL; una segunda instancia sale con error.
+
+### Contratos añadidos en el sprint de endurecimiento
+| Operación | Campo / respuesta | Detalle |
+|---|---|---|
+| `PUT /api/business`, `PUT /api/professionals/{id}/availability` | Entrada `confirm_impact: bool = false` | Sin él y con citas afectadas: 409 `schedule_change_affects_appointments` con `details` (citas) |
+| `PATCH /api/professionals/{id}` (`active=false`) | 409 `professional_has_future_appointments` | `details` con las citas futuras |
+| `POST /api/appointments` | Entrada `allow_duplicate_client: bool = false` | 409 `possible_duplicate_client` con `details` de clientes coincidentes |
+| `AppointmentOut` | `blocked_start_at` (solo personal) | Inicio del intervalo bloqueado, incluye traslado previo en domicilio |
+| `GET /api/clients?q=` | `%` y `_` literales | Escapados en `ILIKE` |
+| Reprogramación | Mismas validaciones que la creación | Ver D-7 en `02` |
+| Informes `GET /api/reports/summary` | Los campos `occupancy` se conservan; se etiquetan "tiempo comprometido" | Definiciones D-5 en `report_service` |
+Migración 0004: `appointment.blocked_start_at` NOT NULL y check `blocked_start_at <= start_at`. Todos los errores incluyen `details` opcional.

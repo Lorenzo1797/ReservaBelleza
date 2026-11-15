@@ -32,13 +32,14 @@ def get_availability(
     if day < today or day > today + dt.timedelta(days=MAX_ADVANCE_DAYS):
         raise AppError(400, "date_out_of_range", f"La fecha debe estar entre hoy y {MAX_ADVANCE_DAYS} días")
 
-    blocked = dt.timedelta(minutes=service.duration_minutes + (zone.travel_minutes if zone else 0))
+    travel = dt.timedelta(minutes=zone.travel_minutes if zone else 0)
+    duration = dt.timedelta(minutes=service.duration_minutes)
     pros = rules.eligible_professionals(db, business, service_id)
     if professional_id is not None:
         pros = [p for p in pros if p.id == professional_id]
     result = []
     for pro in pros:
-        slots = rules.compute_slots(db, business, pro.id, day, blocked)
+        slots = rules.compute_slots(db, business, pro.id, day, duration, travel)
         result.append(AvailabilityProfessional(professional_id=pro.id, name=pro.name, slots=slots))
     if business.operation_mode == OperationMode.MULTI_PROFESSIONAL.value:
         result = [p for p in result if p.slots]

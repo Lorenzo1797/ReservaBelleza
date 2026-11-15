@@ -115,3 +115,12 @@ Notas:
 - Informes: solo ADMIN (`GET /api/reports/summary`).
 - Interfaz: las rutas de la Mini App se protegen por rol (p. ej. un profesional que abre `/gestion` ve "Sin permiso"); la autoridad real sigue siendo el backend.
 - Marcar `COMPLETED`/`NO_SHOW` está disponible en la interfaz para Admin, Recepción y el profesional asignado, sobre citas `CONFIRMED` ya iniciadas.
+
+### Reglas añadidas en el sprint de endurecimiento (implementadas; D-1, D-2, D-3, D-7, D-8, D-10)
+- **D-1:** no se puede desactivar un profesional con citas futuras activas (PENDING/CONFIRMED): 409 `professional_has_future_appointments`. Roles: ADMIN.
+- **D-2:** guardar horario del negocio o disponibilidad del profesional que deja citas activas fuera del nuevo horario exige confirmación explícita (`confirm_impact`); si se confirma, las citas no se cancelan y se anota en su historial.
+- **D-3:** en domicilio se bloquea el traslado antes y después del servicio (`blocked_start_at`..`blocked_end_at`); la zona aporta `travel_minutes` como estimación manual.
+- **D-7:** reprogramar aplica las mismas validaciones que crear (servicio y profesional activos, horizonte, rejilla de 30 min, modalidad domicilio, solapamiento excluyendo la propia cita).
+- **D-8:** crear cita con cliente que coincide por teléfono normalizado o nombre normalizado con otro cliente → advertencia 409 confirmable.
+- **D-10:** el día termina como máximo a las 23:59; no hay turnos nocturnos.
+- **Permisos:** `blocked_start_at` solo se muestra al personal; el cliente no lo ve. D-1 (`PATCH /api/professionals/{id}`) y D-2 sobre el horario del negocio (`PUT /api/business`) son solo ADMIN. D-2 sobre la disponibilidad (`PUT /api/professionals/{id}/availability`) sigue las reglas de acceso previas (`ensure_availability_access`: el propio profesional y el personal autorizado). No se añadieron roles ni permisos nuevos.

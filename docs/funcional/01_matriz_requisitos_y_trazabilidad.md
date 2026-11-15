@@ -80,3 +80,7 @@ La tabla 2.10 del plan omite 6 RF y 4 AC (RF-001, 002, 009, 010, 018, 019; AC-00
 | Cobertura de AC por RF | 19 | | ninguno (RF-018 → AC-017) |
 
 Todos los NEED tienen GOAL y al menos un RF. Cada RF tiene al menos un AC y una prueba; RF-019 es transversal y se cubre con AC-014, AC-021 y las pruebas TEST-016, 017 y 030, que recorren los endpoints protegidos. Ver verificación ejecutada en `05_hallazgos_y_decisiones_pendientes.md`, sección D.
+
+## Addendum Fase 7
+
+RNF-006 (ejecutabilidad): README, checklist de entrega y guion de demostración actualizados. Seguridad: SEC-001..007 en docs/evidencias_seguridad.md; TEST-133..138 añadidas. Sin cambios en requisitos ni reglas.

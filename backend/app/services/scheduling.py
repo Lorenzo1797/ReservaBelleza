@@ -1,12 +1,31 @@
 """Cálculo puro de franjas (sin acceso a BD). Intervalos semiabiertos [inicio, fin)."""
 
 from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
 from app.timeutil import GRID_MINUTES, TZ, at_local
 
 Interval = tuple[datetime, datetime]
 _STEP = timedelta(minutes=GRID_MINUTES)
+
+
+@dataclass(frozen=True)
+class Span:
+    """Intervalo de una cita. Única fuente de la regla de desplazamiento (D-3).
+
+    La cita a domicilio reserva `travel` antes y después del servicio; la presencial usa travel = 0.
+    """
+
+    blocked_start: datetime
+    start: datetime
+    service_end: datetime
+    blocked_end: datetime
+
+
+def make_span(start: datetime, duration: timedelta, travel: timedelta = timedelta(0)) -> Span:
+    service_end = start + duration
+    return Span(start - travel, start, service_end, service_end + travel)
 
 
 def merge(intervals: Iterable[Interval]) -> list[Interval]:
@@ -66,13 +85,14 @@ def candidate_slots(
     busy: list[Interval],
     blocked: timedelta,
     now: datetime,
+    lead: timedelta = timedelta(0),
 ) -> list[datetime]:
-    """Inicios cada 30 min cuyo intervalo bloqueado completo cabe y no choca con citas activas."""
+    """Inicios cada 30 min cuyo intervalo bloqueado [inicio - lead, inicio + blocked) cabe y no choca."""
     slots: list[datetime] = []
     for w_start, w_end in windows:
-        start = _first_grid_start(w_start)
+        start = _first_grid_start(w_start + lead)
         while start + blocked <= w_end:
-            if start > now and not overlaps(busy, start, start + blocked):
+            if start > now and not overlaps(busy, start - lead, start + blocked):
                 slots.append(start)
             start += _STEP
     return slots

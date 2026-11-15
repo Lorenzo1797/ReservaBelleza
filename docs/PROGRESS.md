@@ -1,11 +1,29 @@
 # PROGRESS — ReservaBelleza
 
 ## Estado actual
-- **Fase actual:** 5 (Mini App, bot, notificaciones, recordatorios e informes) implementada y verificada localmente; **pendiente de revisión de Lorenzo y de las pruebas reales por HTTPS (paso humano)**. Fase 6: ejecutada (ver sección Fase 6). Fase 7: **pendiente, NO iniciada**.
+- **Fase actual:** 5 (Mini App, bot, notificaciones, recordatorios e informes) implementada y verificada localmente; **pendiente de revisión de Lorenzo y de las pruebas reales por HTTPS (paso humano)**. Fase 6: ejecutada. Fase 7: ejecutada, en revisión (ver sección Fase 7). Sprint de endurecimiento posterior: ejecutado, en revisión (backend 232 passed, frontend 31 passed).
 - **Fases completadas:** 1, 2, 3, 4 (aprobadas) y 5 (implementada, en revisión).
 - **Configuración C (Docker):** resuelta; PostgreSQL 16 operativo en Docker Compose.
 - **Configuración A (Telegram):** `TELEGRAM_BOT_TOKEN` y `TELEGRAM_ADMIN_IDS` configurados por Lorenzo en `.env`; bot real probado por él (`/start`, `/help`, `/ayuda`) y detenido.
 - **Configuración B (HTTPS / `MINI_APP_URL`):** pendiente; corresponde a la Fase 5.
+
+## Sprint de endurecimiento y preparación de entrega (2026-11-15; en revisión de Lorenzo; sin commits)
+Tras la auditoría adversarial (hallazgos D-1..D-11 de la auditoría; serie distinta de las decisiones D-01..D-10 de la Fase 2).
+- **Corregido y verificado con pruebas** (`backend/tests/test_phase8_hardening.py`, TEST-139..184, 47 casos): D-1 (baja de profesional con citas futuras → 409 `professional_has_future_appointments`), D-2 (cambio de horario que deja citas fuera → 409 `schedule_change_affects_appointments`, confirmación explícita `confirm_impact`, nota en historial), D-3 (traslado antes y después en domicilio; migración 0004 `blocked_start_at`), D-7 (reprogramar valida como crear), D-5 (definiciones de informes y etiquetas), D-8 (aviso de cliente posible duplicado, 409 `possible_duplicate_client`, `allow_duplicate_client`), D-9 (escape de `%` y `_`), D-10 (límites: día hasta 23:59, sin turnos nocturnos), F-01 (`DataError`: 400 solo SQLSTATE de dato de cliente, resto 500 genérico), cabeceras de seguridad, `ENABLE_API_DOCS`, CORS, instancia única del bot (advisory lock).
+- **Defecto real hallado por la nueva prueba (TEST-143):** una reserva podía aceptarse sobre un profesional desactivado en paralelo; se corrigió re-comprobando `active` tras el bloqueo de fila (`appointment_service.create_appointment`).
+- **Frontend:** diálogos de confirmación D-1/D-2/D-8, etiquetas de informes (D-5); 31 pruebas Vitest.
+- **Resultados reales:** backend **232 passed** (185 + 47), 1 warning de dependencia, exit 0 (`pytest_fase8.txt`); frontend typecheck, Vitest 31, build, `npm audit` 0 y `npm ls valibot` todos exit 0 (`frontend_fase8.txt`); `pip-audit` 2.10.1 instalado solo en el venv de desarrollo: sin vulnerabilidades conocidas, exit 0 (`pip_audit_fase8.txt`). `.env` ignorado y no versionado.
+- **Riesgos aceptados / decisiones de alcance:** D-6 (sin restricción `btree_gist`; el no solapamiento depende del bloqueo `FOR UPDATE`), ventana residual en D-2 sobre horario del establecimiento, D-4 (el cliente no cancela), D-11 (un establecimiento por instalación), traslado = estimación manual por zona.
+- **Documentos nuevos:** `docs/arquitectura_tecnica.md`, `docs/modelo_datos.md`, `docs/matriz_defensa_fabio.md`.
+- **Siguen NOT RUN / abiertos:** TG-05 y TG-07..12, revisión visual, envío real de notificaciones (TEST-018), recorrido móvil (TEST-020); L-01, L-02, L-03, L-05. Ninguna decisión `[PROPUESTO]` se marcó como aprobada.
+
+## Fase 7 — Seguridad y entrega (ejecutada 2026-11-15; en revisión de Lorenzo; NO es certificación de producción)
+- Auditoría SEC-001..007 en `docs/evidencias_seguridad.md`; `docs/checklist_entrega.md` y `docs/guion_demostracion.md` creados; README actualizado.
+- Pruebas nuevas TEST-133..138 (`backend/tests/test_phase7_security.py`: 6 funciones, 17 casos). Backend: **185 passed** (168 + 17), 1 warning de dependencia (`docs/evidencias/pytest_fase7.txt`). Frontend: typecheck, Vitest 28, build, `npm audit` 0 (`frontend_fase7.txt`). `pip-audit` no instalado: NOT RUN.
+- Defecto hallado y corregido: IDs/`telegram_user_id` fuera de rango entero → HTTP 500; ahora 400 `invalid_input` (`backend/app/errors.py`). Sin cambios de reglas de negocio.
+- Secretos: `.env` ignorado y nunca versionado; sin valores reales en repo, historial, docs ni `frontend/dist` (`escaneo_secretos_fase7.txt`).
+- Incidencia de proceso: una primera corrida de pytest lanzada desde la raíz dio 12 fallos por no cargar `backend/pytest.ini` (modo asyncio); se repitió desde `backend` y el archivo de evidencia se reemplazó con la ejecución correcta.
+- Abiertas: L-01, L-02, L-03, L-05; revisión visual y TG-05/TG-07..12 NOT RUN; Fase 7 pendiente de aprobación; sin commits de Fase 7.
 
 ## Fase 6 — Aseguramiento de calidad (ejecutada 2026-11-15; en revisión de Lorenzo)
 - Auditoría de pruebas y matriz TEST-001..020 en `docs/funcional/06_matriz_cobertura_qa.md`; TEST-020 parcial/NOT RUN (una sola cuenta real de Telegram).

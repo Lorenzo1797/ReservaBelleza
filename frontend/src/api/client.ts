@@ -25,6 +25,7 @@ export class ApiError extends Error {
     public status: number,
     public code: string,
     message: string,
+    public details: unknown[] = [],
   ) {
     super(message);
     this.name = "ApiError";
@@ -61,6 +62,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       response.status,
       body?.code ?? "http_error",
       body?.message ?? `Error ${response.status}`,
+      Array.isArray(body?.details) ? body.details : [],
     );
     if (response.status === 401 && accessToken) {
       accessToken = null;
@@ -106,9 +108,10 @@ export const api = {
   ) => send<Professional>("PATCH", `/api/professionals/${id}`, data),
   availabilityOf: (id: number) =>
     request<{ professional_id: number; intervals: Interval[] }>(`/api/professionals/${id}/availability`),
-  saveAvailability: (id: number, intervals: Interval[]) =>
+  saveAvailability: (id: number, intervals: Interval[], confirmImpact = false) =>
     send<{ professional_id: number; intervals: Interval[] }>("PUT", `/api/professionals/${id}/availability`, {
       intervals,
+      ...(confirmImpact ? { confirm_impact: true } : {}),
     }),
   zones: () => request<Zone[]>("/api/zones"),
   createZone: (data: Omit<Zone, "id">) => send<Zone>("POST", "/api/zones", data),
