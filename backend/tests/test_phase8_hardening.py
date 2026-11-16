@@ -4,14 +4,17 @@ Pruebas automatizadas con fixtures y usuarios sintéticos; no sustituyen la vali
 """
 
 import datetime as dt
+import threading
+import time
 
 import pytest
 from fastapi import APIRouter
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import DataError
 from sqlalchemy.orm import Session
 
 from app.bot.instance_lock import acquire_bot_lock, release_bot_lock
+from app.errors import AppError
 from app.models import Appointment, AppointmentHistory, Client, Professional, Role, User
 from app.schemas.appointments import AppointmentCreate
 from app.schemas.catalog import ProfessionalPatch
@@ -128,6 +131,46 @@ def test_143_deactivation_races_with_booking_never_leaves_future_appointment_on_
             )
         )
         assert not (pro.active is False and future > 0), (pro.active, future)
+
+
+def test_185_booking_waiting_on_the_row_lock_is_rejected_if_the_professional_is_deactivated_first(world, db, engine):
+    """Variante determinista de TEST-143: la reserva ya pasó la validación previa y espera el bloqueo."""
+    ids = _make_users(db, 1)
+    holder = Session(engine)
+    holder.execute(text("SELECT id FROM professional WHERE id = :i FOR UPDATE"), {"i": world.pro_a})
+    holder.execute(text("UPDATE professional SET active = false WHERE id = :i"), {"i": world.pro_a})
+    outcome = {}
+
+    def attempt():
+        with Session(engine, expire_on_commit=False) as s:
+            user = s.get(User, ids[0])
+            data = AppointmentCreate(
+                service_id=world.service_ids["S60"], professional_id=world.pro_a, start_at=at(3, 10), modality="IN_PLACE"
+            )
+            try:
+                outcome["r"] = ("ok", svc.create_appointment(s, AuthContext(user, Role.CLIENT, None), data).id)
+            except AppError as exc:
+                outcome["r"] = ("error", exc.code)
+
+    worker = threading.Thread(target=attempt)
+    waiting = False
+    try:
+        worker.start()
+        deadline = time.monotonic() + 10
+        while not waiting and time.monotonic() < deadline:
+            with engine.connect() as conn:
+                waiting = conn.scalar(
+                    text("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()")
+                ) > 0
+            time.sleep(0.05)
+    finally:
+        holder.commit()
+        holder.close()
+        worker.join(10)
+    assert waiting, "la reserva nunca quedó esperando el bloqueo"
+    assert outcome["r"] == ("error", "professional_invalid")
+    with Session(engine) as s:
+        assert s.scalar(select(func.count()).select_from(Appointment)) == 0
 
 
 # ---------------------------------------------------------------- D-2: cambios de horario con citas futuras

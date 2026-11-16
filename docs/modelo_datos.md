@@ -1,18 +1,17 @@
 # Modelo de datos — ReservaBelleza
 
-PostgreSQL 16, migraciones Alembic 0001–0004. Tablas reales según `backend/app/models/`.
+PostgreSQL 16, migraciones Alembic 0001–0005. Tablas reales según `backend/app/models/`.
+
+`business` es una fila única (D-11): `service`, `professional`, `client` y `coverage_zone` no llevan clave foránea a ella. `client.telegram_user_id` y `professional.telegram_user_id` son columnas únicas anulables (sin FK a `app_user`); el vínculo personal–usuario se hace en `business_role`.
 
 ```mermaid
 erDiagram
     business ||--o{ business_hours : tiene
-    business ||--o{ coverage_zone : define
-    business ||--o{ service : ofrece
-    business ||--o{ professional : emplea
-    business ||--o{ client : atiende
     business ||--o{ business_role : asigna
     app_user ||--o{ business_role : "rol"
-    app_user ||--o| professional : "vinculado"
-    app_user ||--o| client : "es"
+    professional ||--o| business_role : "vinculado (opcional)"
+    app_user ||--o{ appointment : "created_by"
+    app_user ||--o{ appointment_history : "actor"
     professional ||--o{ availability : define
     professional ||--o{ professional_service : habilita
     service ||--o{ professional_service : "habilitado en"
@@ -40,7 +39,7 @@ erDiagram
 | `notification` | Cola de notificaciones/recordatorios |
 
 ## Restricciones relevantes
-- `appointment.blocked_start_at` NOT NULL, `ck_appointment_blocked_start`: `blocked_start_at <= start_at` (migración 0004; D-3, traslado previo).
+- `appointment.blocked_start_at` NOT NULL, `ck_appointment_blocked_start`: `blocked_start_at <= start_at` (migración 0004; D-3, traslado previo; la 0005 normaliza su nombre, ya que 0004 lo creó duplicando el prefijo).
 - Intervalo bloqueado: `[blocked_start_at, blocked_end_at)`; en domicilio incluye traslado antes y después.
 - Claves foráneas y checks de dominio en todas las tablas.
 - **No existe** restricción de exclusión `btree_gist` (D-6, riesgo aceptado): el no‑solapamiento lo garantiza la aplicación con `FOR UPDATE` sobre el profesional.

@@ -117,6 +117,6 @@ Los hallazgos **D-1..D-11 y F-01 de la auditoría adversarial** son una serie di
 | F-01 (`DataError`) | **Corregido y verificado** (TEST-179..180) | 400 `invalid_input` solo para SQLSTATE de dato de cliente; resto 500 `internal_error` |
 | Cabeceras, docs, CORS, bot único, pip-audit | **Corregido y verificado** (TEST-181..184; pip-audit exit 0) | `ENABLE_API_DOCS` queda en `true` por defecto; desactivarlo en despliegue es decisión de Lorenzo |
 
-**Riesgo residual:** ventana mínima entre `save_business` (bloquea el negocio) y reservas (bloquean al profesional) para D-2 sobre horario del establecimiento. Aceptado y documentado.
+**Riesgo residual D-2: CERRADO en Fase 9.** Se reprodujo en ambos órdenes de bloqueo (TEST-187 y TEST-188) y se corrigió con `business FOR SHARE` en crear/reprogramar citas, antes del bloqueo del profesional, y con `populate_existing` al bloquear el establecimiento (evita usar horarios obsoletos del identity map). Evidencia: `docs/evidencias/pytest_fase9_d2.txt`.
 
 Siguen abiertas L-01, L-02, L-03 y L-05, y NOT RUN TG-05, TG-07..12, revisión visual y envío real de notificaciones.

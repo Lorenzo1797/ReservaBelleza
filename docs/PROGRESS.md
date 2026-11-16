@@ -1,7 +1,7 @@
 # PROGRESS — ReservaBelleza
 
 ## Estado actual
-- **Fase actual:** 5 (Mini App, bot, notificaciones, recordatorios e informes) implementada y verificada localmente; **pendiente de revisión de Lorenzo y de las pruebas reales por HTTPS (paso humano)**. Fase 6: ejecutada. Fase 7: ejecutada, en revisión (ver sección Fase 7). Sprint de endurecimiento posterior: ejecutado, en revisión (backend 232 passed, frontend 31 passed).
+- **Fase actual:** 5 (Mini App, bot, notificaciones, recordatorios e informes) implementada y verificada localmente; **pendiente de revisión de Lorenzo y de las pruebas reales por HTTPS (paso humano)**. Fase 6: ejecutada. Fase 7: ejecutada, en revisión (ver sección Fase 7). Sprint de endurecimiento posterior: ejecutado, en revisión (backend 232 passed, frontend 31 passed). **Fase 9 (cumplimiento del enunciado): ejecutada, en revisión** (ver sección Fase 9).
 - **Fases completadas:** 1, 2, 3, 4 (aprobadas) y 5 (implementada, en revisión).
 - **Configuración C (Docker):** resuelta; PostgreSQL 16 operativo en Docker Compose.
 - **Configuración A (Telegram):** `TELEGRAM_BOT_TOKEN` y `TELEGRAM_ADMIN_IDS` configurados por Lorenzo en `.env`; bot real probado por él (`/start`, `/help`, `/ayuda`) y detenido.
@@ -13,9 +13,17 @@ Tras la auditoría adversarial (hallazgos D-1..D-11 de la auditoría; serie dist
 - **Defecto real hallado por la nueva prueba (TEST-143):** una reserva podía aceptarse sobre un profesional desactivado en paralelo; se corrigió re-comprobando `active` tras el bloqueo de fila (`appointment_service.create_appointment`).
 - **Frontend:** diálogos de confirmación D-1/D-2/D-8, etiquetas de informes (D-5); 31 pruebas Vitest.
 - **Resultados reales:** backend **232 passed** (185 + 47), 1 warning de dependencia, exit 0 (`pytest_fase8.txt`); frontend typecheck, Vitest 31, build, `npm audit` 0 y `npm ls valibot` todos exit 0 (`frontend_fase8.txt`); `pip-audit` 2.10.1 instalado solo en el venv de desarrollo: sin vulnerabilidades conocidas, exit 0 (`pip_audit_fase8.txt`). `.env` ignorado y no versionado.
-- **Riesgos aceptados / decisiones de alcance:** D-6 (sin restricción `btree_gist`; el no solapamiento depende del bloqueo `FOR UPDATE`), ventana residual en D-2 sobre horario del establecimiento, D-4 (el cliente no cancela), D-11 (un establecimiento por instalación), traslado = estimación manual por zona.
+- **Riesgos aceptados / decisiones de alcance:** D-6 (sin `btree_gist`; el no solapamiento depende del bloqueo `FOR UPDATE`), D-4 (el cliente no cancela), D-11 (un establecimiento por instalación), traslado = estimación manual por zona.
 - **Documentos nuevos:** `docs/arquitectura_tecnica.md`, `docs/modelo_datos.md`, `docs/matriz_defensa_fabio.md`.
 - **Siguen NOT RUN / abiertos:** TG-05 y TG-07..12, revisión visual, envío real de notificaciones (TEST-018), recorrido móvil (TEST-020); L-01, L-02, L-03, L-05. Ninguna decisión `[PROPUESTO]` se marcó como aprobada.
+
+## Fase 9 — Cumplimiento del enunciado de Fabio (ejecutada 2026-11-15; en revisión de Lorenzo; sin commit)
+- **Entregable:** `docs/matriz_cumplimiento_fabio.md` (43 requisitos del PDF: PASS, PARTIAL y NOT RUN; ningún FAIL).
+- **Pruebas añadidas:** TEST-185 (variante determinista de TEST-143, verificada por mutación) y TEST-186 (migración 0003→head con datos).
+- **Defectos corregidos:** migración 0004 creó el check con nombre duplicado → migración 0005 (renombrado reversible); ER erróneo en `docs/modelo_datos.md`. Sin cambios en `backend/app`.
+- **Resultados reales:** backend **234 passed**, exit 0 (`pytest_fase9.txt`); typecheck, Vitest 31, build, `npm audit` 0, `npm ls valibot` exit 0 (`frontend_fase9.txt`); `pip-audit` sin vulnerabilidades, exit 0 (`pip_audit_fase9.txt`).
+- **D-2 cerrado (2026-11-15):** defecto reproducido y corregido en ambos órdenes de bloqueo (TEST-187 y TEST-188; `business FOR SHARE` antes de `professional FOR UPDATE` y `populate_existing`). Backend **240 passed**, frontend 31, build, `npm audit` 0, `pip-audit` limpio, todos exit 0 (`*_fase9_d2.txt`).
+- **Riesgos aceptados:** D-6, L-01, L-02, L-03, L-05. **Pendiente de Lorenzo:** evidencias de IA del primer proyecto, TG-05/TG-07..12, TEST-018 real, TEST-020, revisión visual, demo, decisiones `[PROPUESTO]`.
 
 ## Fase 7 — Seguridad y entrega (ejecutada 2026-11-15; en revisión de Lorenzo; NO es certificación de producción)
 - Auditoría SEC-001..007 en `docs/evidencias_seguridad.md`; `docs/checklist_entrega.md` y `docs/guion_demostracion.md` creados; README actualizado.

@@ -27,7 +27,7 @@ flowchart LR
 | Modelos | `backend/app/models/` | Tablas y restricciones |
 | Esquemas | `backend/app/schemas/` | Validación Pydantic |
 | Bot | `backend/app/bot/` | Comandos, worker de notificaciones, bloqueo de instancia única |
-| Migraciones | `backend/migrations/` | Alembic (0001–0004) |
+| Migraciones | `backend/migrations/` | Alembic (0001–0005) |
 
 ## 3. Autenticación
 Telegram `initData` firmado → `POST /api/auth/telegram` valida firma y `auth_date` (máx. 10 min) → sesión emitida por el backend (8 h). Todos los endpoints funcionales exigen sesión, salvo `POST /api/auth/telegram` y `GET /health`.
@@ -43,7 +43,7 @@ Telegram `initData` firmado → `POST /api/auth/telegram` valida firma y `auth_d
 | `blocked_start_at <= start_at`, FKs, checks de dominio | Restricciones PostgreSQL | Base de datos |
 | Una sola instancia del bot | `pg_try_advisory_lock` (clave 7262001) | Base de datos |
 
-**Riesgo aceptado D-6:** no hay restricción de exclusión `btree_gist` sobre los intervalos; el no‑solapamiento depende del bloqueo de fila en la aplicación. Ventana residual: `save_business` bloquea el negocio y las reservas bloquean al profesional, por lo que existe una ventana mínima en D-2 para horario del establecimiento.
+**Riesgo aceptado D-6:** no hay restricción de exclusión `btree_gist` sobre los intervalos; el no‑solapamiento depende del bloqueo de fila en la aplicación. **D-2 (resuelto en Fase 9):** crear y reprogramar citas toman primero `business FOR SHARE` y luego `professional FOR UPDATE`; `save_business` toma `business FOR UPDATE` (TEST-187). Orden de bloqueo uniforme: establecimiento → profesional(es, por id) → cita.
 
 ## 5. Decisiones de alcance
 - **D-11:** un único establecimiento por instalación.

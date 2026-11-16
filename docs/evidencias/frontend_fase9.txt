@@ -1,0 +1,56 @@
+
+
+===== npm run typecheck =====
+
+> reservabelleza-frontend@0.1.0 typecheck
+> tsc --noEmit
+
+EXIT=0
+
+===== npm test =====
+
+> reservabelleza-frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Users/Lorenzo/Desktop/ReservaBelleza/frontend
+
+
+ Test Files  3 passed (3)
+      Tests  31 passed (31)
+   Start at  21:21:16
+   Duration  3.07s (environment 51%, tests 30%, setup 10%, import 6%, transform 2%, worker 1%)
+
+EXIT=0
+
+===== npm run build =====
+
+> reservabelleza-frontend@0.1.0 build
+> tsc --noEmit && vite build
+
+[36mvite v8.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+? 55 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.42 kB ¦ gzip:   0.29 kB
+dist/assets/index-BCNuDY5o.css    8.69 kB ¦ gzip:   2.49 kB
+dist/assets/index-CZOm_5X2.js   369.13 kB ¦ gzip: 114.07 kB
+
+[32m? built in 333ms[39m
+EXIT=0
+
+===== npm audit =====
+found 0 vulnerabilities
+EXIT=0
+
+===== npm ls valibot =====
+reservabelleza-frontend@0.1.0 C:\Users\Lorenzo\Desktop\ReservaBelleza\frontend
+`-- @telegram-apps/sdk@3.11.8
+  +-- @telegram-apps/bridge@2.11.0
+  | `-- valibot@1.5.0 deduped
+  +-- @telegram-apps/transformers@2.2.6
+  | `-- valibot@1.5.0 deduped
+  `-- valibot@1.5.0
+
+EXIT=0

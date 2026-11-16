@@ -15,10 +15,12 @@ from app.models import (
 )
 
 
-def get_business(db: Session, *, lock: bool = False) -> Business | None:
+def get_business(db: Session, *, lock: bool = False, share: bool = False) -> Business | None:
     stmt = select(Business)
     if lock:
-        stmt = stmt.with_for_update()
+        stmt = stmt.with_for_update().execution_options(populate_existing=True)
+    elif share:
+        stmt = stmt.with_for_update(read=True).execution_options(populate_existing=True)
     return db.scalar(stmt)
 
 

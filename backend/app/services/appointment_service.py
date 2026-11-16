@@ -226,7 +226,7 @@ def create_appointment(db: Session, ctx: AuthContext, data: AppointmentCreate) -
     if ctx.role == Role.CLIENT and (data.confirm or data.on_behalf_of_client_id is not None):
         raise _forbidden()
 
-    business = require_business(db)
+    business = require_business(db, share=True)  # orden de bloqueos: establecimiento y luego profesional
     service = catalog_repo.get_service(db, data.service_id)
     if service is None:
         raise AppError(404, "service_not_found", "Servicio inexistente")
@@ -333,9 +333,13 @@ def list_appointments(
 
 # ---- Mutaciones -------------------------------------------------------------
 
-def _lock_appointment(db: Session, appointment_id: int, extra_professionals: set[int]) -> Appointment:
-    """Bloquea profesionales (orden por id) y luego la cita; reintenta si la cita cambió de profesional."""
+def _lock_appointment(
+    db: Session, appointment_id: int, extra_professionals: set[int], *, lock_business: bool = False
+) -> Appointment:
+    """Bloquea establecimiento (si procede), profesionales (orden por id) y luego la cita; reintenta si cambió de profesional."""
     for _ in range(_MAX_LOCK_RETRIES):
+        if lock_business:
+            require_business(db, share=True)
         probe = repo.get_appointment(db, appointment_id)
         if probe is None:
             raise AppError(404, "appointment_not_found", "Cita inexistente")
@@ -369,7 +373,7 @@ def update_appointment(
     extra: set[int] = set()
     if data.action == "RESCHEDULE" and data.professional_id is not None:
         extra.add(data.professional_id)
-    appt = _lock_appointment(db, appointment_id, extra)
+    appt = _lock_appointment(db, appointment_id, extra, lock_business=data.action == "RESCHEDULE")
     now = now_utc()
 
     if data.action == "CONFIRM":

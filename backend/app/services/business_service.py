@@ -10,8 +10,9 @@ from app.schemas.catalog import BusinessIn, BusinessOut, IntervalIn, IntervalOut
 from app.services import schedule_impact as impact
 
 
-def require_business(db: Session, *, lock: bool = False) -> Business:
-    business = repo.get_business(db, lock=lock)
+def require_business(db: Session, *, lock: bool = False, share: bool = False) -> Business:
+    """`share` (FOR SHARE) ordena una reserva frente a `save_business`, que toma FOR UPDATE (D-2)."""
+    business = repo.get_business(db, lock=lock, share=share)
     if business is None:
         raise AppError(404, "business_not_configured", "El establecimiento aún no está configurado")
     return business
