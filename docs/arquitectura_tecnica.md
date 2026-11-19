@@ -59,4 +59,4 @@ Telegram `initData` firmado → `POST /api/auth/telegram` valida firma y `auth_d
 - `.env` ignorado por Git y no versionado.
 
 ## 7. Despliegue de desarrollo
-PostgreSQL por Docker Compose → `alembic upgrade head` → `uvicorn app.main:app` (8000) → `python -m app.bot` → túnel HTTPS (cloudflared) → `MINI_APP_URL`.
+PostgreSQL por Docker Compose → `alembic upgrade head` → `uvicorn app.main:app` (8000) → `python -m app.bot` → Tailscale Funnel HTTPS (`tailscale funnel --bg 8000`) → `MINI_APP_URL`. Los scripts `scripts/dev-start.ps1`, `dev-stop.ps1` y `dev-status.ps1` automatizan este flujo; el estado y los logs viven en `.local/` (ignorado por Git). El arranque no ejecuta migraciones.

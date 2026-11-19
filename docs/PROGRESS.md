@@ -75,7 +75,7 @@ Tras la auditoría adversarial (hallazgos D-1..D-11 de la auditoría; serie dist
 - Un negocio sin configurar muestra un error genérico en pantallas de cliente.
 
 ### Configuración humana pendiente (B)
-1. `cloudflared tunnel --url http://localhost:8000`; copiar la URL HTTPS a `MINI_APP_URL` en `.env`.
+1. `tailscale funnel --bg 8000` (Tailscale Funnel; `.\scripts\dev-start.ps1` lo gestiona); copiar la URL HTTPS `https://<TAILSCALE_FUNNEL_URL>` a `MINI_APP_URL` en `.env`.
 2. BotFather: configurar Main Mini App / botón de menú con esa URL.
 3. Iniciar backend (uvicorn, puerto 8000) y `python -m app.bot` (verificar que no haya otra instancia).
 4. Probar `/start`, abrir la Mini App y recorrer los roles.

@@ -36,7 +36,7 @@ Estados: PASS (probado por prueba ejecutada) · PARTIAL · NOT RUN · FAIL. Prue
 
 ## Transporte
 
-El Cloudflare Quick Tunnel es **temporal** (la URL cambia en cada ejecución) y solo apto para demostración; no se añadió proxy ni infraestructura nueva. CORS usa orígenes explícitos, sin `*` y sin credenciales; el token viaja como Bearer.
+La exposición HTTPS se realiza con **Tailscale Funnel** (Fase 10). En la Fase 7 se usó Cloudflare Quick Tunnel, temporal y solo para demostración (histórico); no se añadió proxy ni infraestructura nueva. CORS usa orígenes explícitos, sin `*` y sin credenciales; el token viaja como Bearer.
 
 ## Limitaciones operativas abiertas (no resueltas)
 

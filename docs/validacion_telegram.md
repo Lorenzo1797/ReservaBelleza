@@ -1,15 +1,15 @@
 # Guía de validación humana en Telegram real (Fase 5)
 
-Estado: **NOT RUN**. Estas pruebas debe ejecutarlas Lorenzo con cuentas de Telegram reales. Registre cada resultado en `docs/evidencias_pruebas_qa.md` (TG-01 a TG-12). Verificado el 2026-11-15: `cloudflared` está instalado (versión 2026.10.7, en el PATH); `MINI_APP_URL` en `.env` aún no tiene una URL HTTPS; no hay backend, bot ni túnel en ejecución.
+Estado: **NOT RUN**. Estas pruebas debe ejecutarlas Lorenzo con cuentas de Telegram reales. Registre cada resultado en `docs/evidencias_pruebas_qa.md` (TG-01 a TG-12). Exposición HTTPS: Tailscale Funnel (`https://<TAILSCALE_FUNNEL_URL>`). La verificación de 2026-11-15 con Cloudflare (histórica) ya no aplica.
 
 No pegue el contenido de `.env`, el token del bot ni la clave JWT en chats, capturas ni documentos.
 
 ## Preparación
 1. PostgreSQL: `docker compose up -d db`; migraciones: `cd backend; .\.venv\Scripts\alembic upgrade head`.
 2. Compilar la Mini App: `cd frontend; npm run build`.
-3. Comprobar `cloudflared`: `cloudflared --version`.
+3. Comprobar Tailscale: `tailscale status` (BackendState Running) y que Funnel esté habilitado en la consola de administración.
 4. Iniciar FastAPI (terminal 1): `cd backend; .\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`. Comprobar `http://127.0.0.1:8000/health`.
-5. Túnel (terminal 2): `cloudflared tunnel --url http://127.0.0.1:8000`. Copie la URL `https://….trycloudflare.com` que muestre el comando (cambia en cada ejecución).
+5. Funnel (terminal 2): `.\scripts\dev-start.ps1` activa `tailscale funnel --bg 8000` y verifica `/health` público. Copie la URL `https://<TAILSCALE_FUNNEL_URL>` mostrada por `tailscale funnel status`.
 6. Ponga esa URL en `MINI_APP_URL` de su `.env` (edite usted el archivo) y **reinicie** FastAPI y el bot para que la lean.
 7. BotFather: `/mybots` → su bot → *Bot Settings* → *Menu Button* (o *Configure Mini App* / *Main Mini App*) → pegue la misma URL HTTPS.
 8. Bot (terminal 3, una sola instancia): `cd backend; .\.venv\Scripts\python -m app.bot`.

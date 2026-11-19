@@ -1,6 +1,6 @@
 # Guion de demostración — ReservaBelleza
 
-Preparación (una vez): Docker Desktop activo; `docker compose up -d db`; `alembic upgrade head`; `npm run build` en `frontend`; FastAPI en el puerto 8000; túnel `cloudflared` (URL temporal → `MINI_APP_URL` en `.env`, sin mostrar el archivo); bot con `python -m app.bot`. Datos de demo creados por Lorenzo: negocio INDEPENDENT, horarios, zona, Manicure, Profesional Demo. Una sola cuenta real de Telegram (administrador).
+Preparación (una vez): Docker Desktop activo; `docker compose up -d db`; `alembic upgrade head`; `npm run build` en `frontend`; FastAPI en el puerto 8000; Tailscale Funnel al puerto 8000 (`.\scripts\dev-start.ps1`, que lo activa y verifica; `MINI_APP_URL` en `.env` sin mostrar el archivo); bot con `python -m app.bot` (lo lanza el mismo script). Datos de demo creados por Lorenzo: negocio INDEPENDENT, horarios, zona, Manicure, Profesional Demo. Una sola cuenta real de Telegram (administrador).
 
 ## Secuencia reproducible (15 pasos)
 

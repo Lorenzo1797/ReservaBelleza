@@ -21,6 +21,8 @@ frontend/dist/
 # Datos locales
 pgdata/
 *.log
+# Estado y logs locales de scripts/dev-*.ps1 (pueden contener rutas y salida de Telegram)
+.local/
 
 # IDE / SO
 .vscode/
