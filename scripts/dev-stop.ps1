@@ -55,6 +55,13 @@ try {
         if ($stop.ExitCode -eq 0) { Write-Ok 'Contenedor detenido (datos conservados en el volumen)' }
         else { Write-Warn "docker compose stop db fallo (codigo $($stop.ExitCode))." }
     }
+    Write-Step 'Verificacion'
+    $leftoverBots = @(Get-ForeignProcessIds -Marker 'app.bot' -State $null)
+    if ($leftoverBots.Count -gt 0) { Write-Warn "Siguen vivos procesos del bot de ReservaBelleza (PID $($leftoverBots -join ', '))." }
+    else { Write-Ok 'Ningun proceso del bot de ReservaBelleza activo' }
+    $leftoverApi = @(Get-PortOwnerIds -Port $script:ApiPort)
+    if ($leftoverApi.Count -gt 0) { Write-Warn "El puerto $script:ApiPort sigue ocupado (PID $($leftoverApi -join ', '))." }
+    else { Write-Ok "Puerto $script:ApiPort libre" }
     Write-Host ''
 }
 catch {

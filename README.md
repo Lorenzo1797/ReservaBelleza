@@ -20,30 +20,36 @@ docs/      Especificación, progreso y evidencias
 
 ## Ejecución
 
-Requisitos: Python 3.12, Node 24, Docker Desktop en ejecución. Desde la raíz del repositorio (PowerShell):
+Requisitos: Windows con PowerShell, Python 3.12 (o `python` en el PATH), Node.js, Docker Desktop y `.env` configurado (ver [Configuración](#configuración)).
+
+### Arranque local (un comando)
+
+Desde la raíz del repositorio, en la terminal de VS Code:
 
 ```powershell
-# 1. Base de datos PostgreSQL
-docker compose up -d db
-
-# 2. Backend (primera vez: crear entorno e instalar)
-cd backend
-python -m venv .venv
-.\.venv\Scripts\pip install -r requirements-dev.txt
-.\.venv\Scripts\alembic upgrade head
-.\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-
-# 3. Bot (otra terminal, requiere TELEGRAM_BOT_TOKEN en .env)
-cd backend
-.\.venv\Scripts\python -m app.bot
-
-# 4. Mini App (otra terminal)
-cd frontend
-npm install
-npm run dev
+.\scripts\dev-start.ps1
 ```
 
-Pruebas:
+El script: comprueba `.env` (placeholders y variables obligatorias), abre Docker Desktop si está instalado pero cerrado, crea `.venv` e instala dependencias Python y npm cuando faltan o cambiaron, levanta PostgreSQL (Docker Compose) y espera a que esté sano, aplica migraciones Alembic (con copia de seguridad previa solo si hay que migrar), compila el frontend, inicia FastAPI y comprueba `/health` y la Mini App, e inicia el bot de Telegram (una sola instancia). Opción `-SkipBuild` omite la compilación del frontend.
+
+### Arranque con HTTPS (Tailscale Funnel)
+
+```powershell
+.\scripts\dev-start.ps1 -WithTunnel
+```
+
+Expone FastAPI con Tailscale Funnel y comprueba la URL pública (`/health` y Mini App). Requiere Tailscale instalado y sesión iniciada, Funnel habilitado para la cuenta y `MINI_APP_URL` apuntando a la URL HTTPS. Exige `ENABLE_API_DOCS=false` (Swagger público); si se necesita forzarlo para pruebas, usar `-AllowPublicDocs`.
+
+### Estado y apagado
+
+```powershell
+.\scripts\dev-status.ps1   # PostgreSQL, FastAPI, bot, Mini App y Funnel
+.\scripts\dev-stop.ps1     # detiene bot, FastAPI y el contenedor db
+```
+
+`dev-stop.ps1` solo detiene procesos creados por `dev-start.ps1` (identificados por PID y marcador) y nunca elimina volúmenes ni datos (no usa `docker compose down -v`). Solo desactiva el Funnel si lo creó `dev-start.ps1`.
+
+### Pruebas
 
 ```powershell
 cd backend;  .\.venv\Scripts\python -m pytest      # usa la BD reservabelleza_test (se crea sola)
@@ -72,10 +78,21 @@ Telegram (bot aiogram 3 + Mini App React) → FastAPI (`/api`, sesión Bearer em
 
 ## Estado y pruebas
 
-Fases 1–6 completadas; Fase 7 (seguridad y entrega) y un sprint posterior de endurecimiento ejecutados, pendientes de revisión de Lorenzo. Pruebas automatizadas: backend **240 passed**, frontend **31 passed**, `npm audit` 0 vulnerabilidades, `pip-audit` sin vulnerabilidades conocidas. El MVP **no está certificado para producción**. La integración real con Telegram por HTTPS está parcialmente validada (TG-01..03 PASS, TG-04 apertura observada; el resto NOT RUN). La exposición pública usa Tailscale Funnel (la URL es estable mientras Funnel esté activo; el Cloudflare Quick Tunnel de la Fase 7 queda como histórico). Limitaciones conocidas (L-01, L-02, L-03, L-05) en `docs/funcional/05_hallazgos_y_decisiones_pendientes.md` y `docs/evidencias_seguridad.md`. Documentos técnicos: `docs/arquitectura_tecnica.md`, `docs/modelo_datos.md`, `docs/matriz_defensa_fabio.md`. Con `ENABLE_API_DOCS=false` se desactivan Swagger/ReDoc/OpenAPI; solo debe ejecutarse una instancia del bot (`python -m app.bot`). La integración real con Telegram por HTTPS está parcialmente validada (TG-01..03 PASS, TG-04 apertura observada; el resto NOT RUN). Cloudflare Quick Tunnel es temporal, solo para demostración. Limitaciones conocidas (L-01, L-02, L-03, L-05) en `docs/funcional/05_hallazgos_y_decisiones_pendientes.md` y `docs/evidencias_seguridad.md`.
+Fases 1–6 completadas; Fase 7 (seguridad y entrega) y un sprint posterior de endurecimiento ejecutados, pendientes de revisión de Lorenzo. Pruebas automatizadas verificadas en la última ejecución: backend **240 passed** (pytest), frontend **31 passed** (Vitest), `npm run typecheck` y `npm run build` sin errores. El MVP **no está certificado para producción**. La integración real con Telegram por HTTPS está parcialmente validada (TG-01..03 PASS, TG-04 apertura observada; el resto NOT RUN). La exposición pública usa Tailscale Funnel (la URL es estable mientras Funnel esté activo; el Cloudflare Quick Tunnel de la Fase 7 queda como histórico). Limitaciones conocidas (L-01, L-02, L-03, L-05) en `docs/funcional/05_hallazgos_y_decisiones_pendientes.md` y `docs/evidencias_seguridad.md`. Documentos técnicos: `docs/arquitectura_tecnica.md`, `docs/modelo_datos.md`, `docs/matriz_defensa_fabio.md`. Solo debe ejecutarse una instancia del bot (`python -m app.bot`; `dev-start.ps1` ya lo controla).
 
 ## Configuración
 
-Copiar `.env.example` a `.env` y completar los valores localmente. `.env` está excluido de Git.
-Variables: `DATABASE_URL`, `JWT_SECRET_KEY` (mínimo 32 caracteres), `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_IDS`, `MINI_APP_URL`, `CORS_ORIGINS` (sin valores en este documento).
-`TELEGRAM_BOT_TOKEN` (de @BotFather) y `TELEGRAM_ADMIN_IDS` se escriben solo en `.env`. `MINI_APP_URL` debe ser una URL HTTPS pública (túnel); mientras esté vacía, el bot no muestra el botón de la Mini App.
+Copiar `.env.example` a `.env` y completar los valores localmente. `.env` está excluido de Git y nunca debe publicarse.
+
+Variables obligatorias (comprobadas por `dev-start.ps1`; si siguen con `REEMPLAZAR_...` el script se detiene):
+
+- `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`: credenciales del contenedor PostgreSQL (Docker).
+- `DATABASE_URL`: cadena de conexión a la base (usar `127.0.0.1`, no `localhost`, en Windows).
+- `JWT_SECRET_KEY`: mínimo 32 caracteres.
+- `TELEGRAM_BOT_TOKEN`: token de @BotFather (solo en `.env`).
+- `TELEGRAM_ADMIN_IDS`: IDs de Telegram de los administradores.
+
+Opcionales: `POSTGRES_PORT`, `MINI_APP_URL` (URL HTTPS pública del túnel; vacía = el bot no muestra el botón de la Mini App), `ENABLE_API_DOCS` (`false` con Funnel), `NOTIFICATIONS_ENABLED`, `APP_TIMEZONE`, `CORS_ORIGINS`.
+
+Dependencias externas: **Docker Desktop** es necesario para PostgreSQL (`db`); sin Docker no arranca la base. **Tailscale** solo es necesario para `-WithTunnel` (HTTPS público con Funnel).
+

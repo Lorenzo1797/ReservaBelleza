@@ -24,6 +24,12 @@ pgdata/
 # Estado y logs locales de scripts/dev-*.ps1 (pueden contener rutas y salida de Telegram)
 .local/
 
+# Archivos comprimidos y temporales (entregables fuera del repositorio)
+*.rar
+*.zip
+*.tmp
+*.bak
+
 # IDE / SO
 .vscode/
 .idea/
